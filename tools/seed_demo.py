@@ -16,9 +16,13 @@ Everything below is public domain or openly licensed:
   * "Big Buck Bunny", Blender Foundation, CC BY 3.0
 """
 import argparse
+import hashlib
 import os
+import re
 import shutil
 import sys
+import time
+import urllib.error
 import urllib.request
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -86,17 +90,34 @@ def check(all_works):
 
 
 def fetch(url, dest):
-    """Download once. A file already on disk is left alone, so re-runs are cheap."""
+    """Download once, retrying transient failures. A file already on disk is left alone,
+    so re-runs after a failure cost nothing."""
     if os.path.exists(dest) and os.path.getsize(dest) > 1024:
         print("  have   %s" % os.path.basename(dest))
         return
     os.makedirs(os.path.dirname(dest), exist_ok=True)
     tmp = dest + ".part"
-    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=120) as r, \
-            open(tmp, "wb") as fh:
-        shutil.copyfileobj(r, fh, 1 << 20)
-    os.replace(tmp, dest)
-    print("  got    %-40s %6.1f MB" % (os.path.basename(dest), os.path.getsize(dest) / 1e6))
+    last = None
+    for attempt in range(1, 5):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=180) as r, \
+                    open(tmp, "wb") as fh:
+                shutil.copyfileobj(r, fh, 1 << 20)
+            os.replace(tmp, dest)
+            print("  got    %-40s %6.1f MB" % (os.path.basename(dest), os.path.getsize(dest) / 1e6))
+            return
+        except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, OSError) as e:
+            # archive.org answers 503/504 when it is busy; these are the ones worth another go.
+            last = e
+            code = getattr(e, "code", None)
+            if isinstance(e, urllib.error.HTTPError) and code and code < 500 and code != 429:
+                raise
+            wait = 5 * attempt
+            print("  retry  %s in %ds (%s)" % (os.path.basename(dest), wait, e))
+            if os.path.exists(tmp):
+                os.remove(tmp)
+            time.sleep(wait)
+    raise SystemExit("could not download %s: %s" % (url, last))
 
 
 def add_video(con):
@@ -114,6 +135,58 @@ def add_video(con):
     sources.upsert_item(con, sid, VIDEO["ext_id"], VIDEO["title"], kind="video",
                         url=VIDEO["url"], author=VIDEO["author"],
                         duration_s=VIDEO["duration_s"], thumb=None)
+
+
+DEMO_CARDS = [
+    ("Hence to fight and conquer in all your battles is not supreme excellence; "
+     "supreme excellence consists in breaking the enemy’s resistance without fighting.",
+     "Skill is measured by the fights you never have",
+     "A won battle costs men, money and time; a won position costs none of them.",
+     "Before committing, ask what would make the fight unnecessary.", "principle", 9),
+    ("All warfare is based on deception.",
+     "What you show is read as information",
+     "The opponent plans against what they can see, so the visible part is a lever, not a truth.",
+     "Decide what your activity signals before someone else decides for you.", "tactic", 8),
+    ("Hence the saying: If you know the enemy and know yourself, you need not fear the result "
+     "of a hundred battles. If you know yourself but not the enemy, for every victory gained "
+     "you will also suffer a defeat.",
+     "Half the odds are yours, half are theirs",
+     "Certainty comes from both sides of the comparison; one side alone only buys coin-flips.",
+     "Write down what you know about them next to what you know about yourself.", "principle", 9),
+    ("Attack him where he is unprepared, appear where you are not expected.",
+     "Choose the place and the moment",
+     "Effort spent where the defence is ready is effort discounted; surprise is free leverage.",
+     "Look for the undefended gap before adding resources to the obvious one.", "tactic", 8),
+]
+
+
+def add_cards(con):
+    """A handful of cards from the seeded book, so the feed is not empty on a fresh clone.
+
+    The quotes are copied out of the text that was just imported, and each one is
+    checked against that text before it is written — a demo card that misquotes its
+    own book would teach the wrong lesson about this app.
+    """
+    row = con.execute("SELECT id, body FROM items WHERE kind='epub' ORDER BY id LIMIT 1").fetchone()
+    if not row:
+        return 0
+    body = re.sub(r"\s+", " ", row["body"] or "")
+    made = 0
+    for quote, claim, why, how, kind, score in DEMO_CARDS:
+        if quote not in body:
+            print(" ! quote not found in %s, skipped: %s" % (row["id"], quote[:40]))
+            continue
+        cur = con.execute(
+            """INSERT OR IGNORE INTO cards (item_id, profile_id, claim, why, how, quote, locator,
+                                           kind, confidence, weight, extractor_version, created_at,
+                                           status, quote_hash, score, score_reason, scored_at)
+               VALUES (?,?,?,?,?,?,?,?,?,?,?,strftime('%s','now'),?,?,?,?,strftime('%s','now'))""",
+            (row["id"], db.DEFAULT_PROFILE, claim, why, how, quote, "book text",
+             "article", 0.9, 1.0, "seed-demo",
+             "accepted", hashlib.sha1(sources._norm(quote).encode()).hexdigest(),
+             score, "seed: demo card"))
+        made += cur.rowcount
+    return made
 
 
 def main(argv=None):
@@ -159,14 +232,16 @@ def main(argv=None):
 
     con = db.connect(db.DB_PATH)
     add_video(con)
+    cards = add_cards(con)
     con.commit()
 
     items = con.execute("SELECT kind, COUNT(*) n FROM items GROUP BY kind ORDER BY kind").fetchall()
     words = con.execute("SELECT COUNT(*) FROM words").fetchone()[0]
     print("\nLibrary: " + ", ".join("%d %s" % (r["n"], r["kind"]) for r in items))
     print("Words:   %d" % words)
+    print("Cards:   %d demo cards quoted from the book" % cards)
     print("\nRun the app:  python3 app.py      (then open http://localhost:8790)")
-    print("Cards come from transcripts:  python3 tools/transcribe.py --queue")
+    print("More cards come from transcripts:  python3 tools/transcribe.py --queue")
     return 0
 
 

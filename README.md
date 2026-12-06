@@ -13,6 +13,21 @@ library, player, resume, shelves, Thai deck and card queue all work. Automatic
 transcription is wired up but not finished — see [Not built yet](#not-built-yet).
 
 ---
+ 
+| Library | Card feed |
+| --- | --- |
+| ![Library: shelves and what you left off](docs/screenshots/library.png) | ![Card feed: one card at a time, with its source quote](docs/screenshots/feed.png) |
+
+| Shelf: audio parts and the book that belongs to them | Thai deck on a phone |
+| --- | --- |
+| ![Shelf with its parts and companion book](docs/screenshots/shelf.png) | ![Thai deck, phone size](docs/screenshots/mobile-deck.png) |
+
+![Book detail: chapters, word count, and the cards it produced](docs/screenshots/reader.png)
+
+Every screenshot is the demo library `seed_demo.py` builds — public-domain media, no
+personal files.
+
+---
 
 ## What it does
 
@@ -33,8 +48,9 @@ transcription is wired up but not finished — see [Not built yet](#not-built-ye
 
 * Python 3.11+ (developed on 3.12). The app itself needs no third-party packages.
 * `ffmpeg` / `ffprobe` — media import, durations, poster frames, web copies.
-* Optional: `yt-dlp` for YouTube sources, `faster-whisper` for transcripts,
-  `piper-tts` for word audio, an OpenAI-compatible endpoint for distillation.
+* Optional, and only for the tools below: `yt-dlp` for YouTube sources,
+  `faster-whisper` for transcripts, `piper-tts` for word audio, and any
+  OpenAI-compatible chat endpoint for distillation. The app itself never calls a model.
 
 ## Quick start
 
@@ -87,9 +103,28 @@ python3 tools/transcribe.py --queue          # needs faster-whisper installed
 python3 tools/distill.py --item 12 --backend local
 ```
 
-`distill.py` asks an OpenAI-compatible model for claims plus the exact quote behind each
-one, and `tools/score_cards.py` rates them so the feed is not everything at once. No
-model is bundled: point it at whatever you run (`TRUNK_LLM_*` below).
+`distill.py` asks a model for claims plus the exact quote behind each one, and
+`tools/score_cards.py` rates them so the feed is not everything at once.
+
+No model is bundled and none is required to run the app — this is the only part that
+uses one. It speaks the `/chat/completions` shape that almost everything now serves, so
+the same code drives a hosted API or a model on your own machine:
+
+| Backend | `--backend` | Set |
+| --- | --- | --- |
+| DeepSeek (default base URL is built in) | `deepseek` | `TRUNK_LLM_KEY`, `TRUNK_LLM_MODEL=deepseek-chat` |
+| Qwen or anything else under llama.cpp / Ollama | `local` | `TRUNK_LLM_BASE` (e.g. `http://127.0.0.1:8080/v1`), `TRUNK_LLM_MODEL` |
+| OpenRouter, Together, vLLM, LM Studio… | `local` | the same three variables, pointed at its base URL |
+
+```bash
+TRUNK_LLM_KEY=... TRUNK_LLM_MODEL=deepseek-chat  python3 tools/distill.py --item 12 --backend deepseek
+TRUNK_LLM_BASE=http://127.0.0.1:8080/v1 TRUNK_LLM_MODEL=qwen3-8b \
+  python3 tools/distill.py --item 12 --backend local
+```
+
+More than one provider at once goes in `~/.config/trunk/llm.json`
+(`{"providers": {"deepseek": {...}}, "local": {...}}`) or in `TRUNK_LLM_<PROVIDER>_BASE`
+variables; `--backend` picks one per run.
 
 `sources.py` is the gate that keeps cards honest — a card's quote is matched against the
 transcript (or article body) with `difflib`, rejected under 0.92 similarity, and the
@@ -137,9 +172,9 @@ Environment variables only; there is no config file to learn.
 | `TRUNK_PROFILE_NAME` | `Me` | name of the profile created on first run |
 | `TRUNK_PIPER_TH` | — | Thai voice `.onnx` for `tools/make_word_audio.py` |
 | `TRUNK_PIPER_EN` | — | English voice `.onnx` |
-| `TRUNK_LLM_BASE` | — | OpenAI-compatible base URL for distillation |
-| `TRUNK_LLM_KEY` | — | its API key, if it wants one |
-| `TRUNK_LLM_MODEL` | — | model name |
+| `TRUNK_LLM_BASE` | — | OpenAI-compatible base URL for distillation (e.g. `http://127.0.0.1:8080/v1`) |
+| `TRUNK_LLM_KEY` | — | its API key, if it wants one (DeepSeek, OpenRouter…) |
+| `TRUNK_LLM_MODEL` | — | model name, e.g. `deepseek-chat` or `qwen3-8b` |
 | `TRUNK_LLM_CONFIG` | `~/.config/trunk/llm.json` | optional per-provider settings |
 | `TRUNK_NUDGE_SUBJECT` | — | `mailto:` for web-push subscriptions |
 | `TRUNK_YTDLP` | `yt-dlp` on `PATH` | yt-dlp binary to use |
