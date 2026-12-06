@@ -1,0 +1,3856 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trunk</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/icon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<meta name="theme-color" content="#2f6d5f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Trunk">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#f6f4ef; --ink:#20242b; --muted:#767f8c; --line:#e4dfd4;
+    --teal:#12736b; --teal-soft:#e2f1ee; --amber:#e39a3c; --amber-soft:#fbf0de;
+    --card:#fffefb; --thai:#2c5f8a; --plum:#9a6bc8;
+  }
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased;padding:0 0 48px}
+  .wrap{max-width:1020px;margin:0 auto;padding:0 20px}
+  .thai-font{font-family:"Noto Sans Thai","Noto Looped Thai","Leelawadee UI",sans-serif}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+
+  header{padding:18px 0 6px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .logo{display:flex;align-items:center;gap:9px;font-weight:700;font-size:19px;letter-spacing:-.02em}
+  .logo .el{font-size:23px;line-height:1;filter:saturate(.85)}
+  .logo{cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .logo:active{opacity:.55}
+  #verSheet{position:fixed;inset:0;background:rgba(28,26,22,.42);display:flex;align-items:center;
+            justify-content:center;padding:18px;z-index:80}
+  #verSheet.hide{display:none}          /* the id rule above out-specifies .hide, and an
+                                           invisible fixed overlay eats every tap on the page */
+  #verSheet .vcard{background:#fffdf8;border:1px solid #e6dfd0;border-radius:16px;max-width:27rem;
+            width:100%;padding:20px 20px 16px;box-shadow:0 18px 50px rgba(40,35,25,.22);
+            font:14px/1.5 -apple-system,system-ui,sans-serif;color:#2c2a25;max-height:88vh;overflow:auto}
+  #verSheet h3{margin:0;font-size:19px;letter-spacing:-.02em}
+  #verSheet .vsub{color:#8a8272;font-size:12px;margin:2px 0 14px}
+  #verSheet .vrow2{display:flex;gap:12px;justify-content:space-between;padding:7px 0;
+            border-top:1px solid #f0eade;font-size:13px}
+  #verSheet .vrow2 span:first-child{color:#8a8272;flex:0 0 38%}
+  #verSheet .vrow2 span:last-child{text-align:right;word-break:break-word}
+  #verSheet .vwarn{color:#a8452c;font-weight:600}
+  #verSheet .vbtns{display:flex;gap:8px;margin-top:16px}
+  #verSheet .vbtns button{flex:1;font:inherit;padding:11px;border-radius:10px;
+            border:1px solid #ded7c7;background:#fff;cursor:pointer}
+  #verSheet .vbtns button.primary{background:#2c2a25;color:#fff;border-color:#2c2a25}
+  .grow{flex:1}
+  .crew{display:flex;align-items:center;gap:8px}
+  .person{display:flex;align-items:center;gap:7px;padding:5px 12px 5px 6px;border-radius:99px;border:1px solid var(--line);background:#fff;cursor:pointer;font:inherit;font-size:13px;color:var(--muted)}
+  .person.on{border-color:var(--teal);background:var(--teal-soft);color:var(--teal);font-weight:600}
+  .ava{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;color:#fff}
+  .ava.t{background:#12736b}.ava.j{background:#3f6fb0}.ava.e{background:#c86b8a}
+
+  .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:10px 0 20px}
+  .tab{border:0;background:none;font:inherit;font-size:14px;color:var(--muted);padding:10px 14px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+  .tab.on{color:var(--ink);font-weight:600;border-bottom-color:var(--teal)}
+  .tab .n{font-size:11px;background:#eae5da;color:var(--muted);border-radius:99px;padding:1px 7px;margin-left:6px}
+
+  /* ---- capture: the desktop gap ---- */
+  .capture{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+  .capture input{flex:1 1 240px;min-width:0;font:inherit;font-size:13.5px;padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:#fdfcf8;color:var(--ink)}
+  .capture input:focus{outline:2px solid var(--teal-soft);border-color:var(--teal)}
+  .capture button{font:inherit;font-size:13px;font-weight:600;padding:9px 16px;border-radius:9px;border:1px solid var(--teal);background:var(--teal);color:#fff;cursor:pointer}
+  .capture button:hover{background:#0e5a54}
+  .capture .drop{font-size:12.5px;color:var(--muted);padding:0 4px}
+  .queue{margin-left:auto;display:flex;align-items:center;gap:7px;font-size:11.5px;color:#7a5a26;background:var(--amber-soft);border:1px solid #f0dfc2;border-radius:99px;padding:4px 11px}
+  .queue i{width:6px;height:6px;border-radius:50%;background:var(--amber);display:block;animation:pulse 1.8s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+  .hero{background:linear-gradient(135deg,#12736b,#1c8a80);border-radius:20px;padding:22px 24px;color:#eafaf7;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:center;margin-bottom:16px;position:relative;overflow:hidden}
+  .hero::after{content:"";position:absolute;right:-40px;top:-60px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.06)}
+  .hero .k{font-size:11px;text-transform:uppercase;letter-spacing:.11em;opacity:.75;font-weight:700;margin-bottom:6px}
+  .hero h2{font-size:21px;line-height:1.3;letter-spacing:-.02em;font-weight:600;margin-bottom:5px}
+  .hero .sub{font-size:12.5px;opacity:.82}
+  .ring{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#eafaf7 38%,rgba(255,255,255,.18) 0);position:relative;z-index:1}
+  .ring i{width:58px;height:58px;border-radius:50%;background:#12736b;display:grid;place-items:center;font-style:normal;font-size:14px;font-weight:700}
+  .resume{border:0;background:#eafaf7;color:#0e5a54;font:inherit;font-size:12.5px;font-weight:700;padding:8px 16px;border-radius:9px;cursor:pointer;margin-top:12px}
+  .resume:hover{background:#fff}
+
+  /* ---- the 3-slot rule ---- */
+  .slots{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+  .slots .lab{font-size:12px;color:var(--muted)}
+  .slots .lab b{color:var(--ink)}
+  .pips{display:flex;gap:5px}
+  .pips i{width:26px;height:7px;border-radius:99px;background:#ded8ca;display:block}
+  .pips i.on{background:var(--teal)}
+  .slots .hint{font-size:11.5px;color:#8a8478;margin-left:auto}
+
+  h3{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:700;margin:22px 0 11px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:13px}
+  .tile{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:14px 15px;cursor:pointer;transition:.16s;position:relative;min-width:0}
+  .tile:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(40,40,20,.07);border-color:#d8d1c2}
+  .tile .top{display:flex;align-items:center;gap:7px;margin-bottom:8px}
+  .tile .type{font-size:10px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;color:var(--teal);background:var(--teal-soft);padding:2px 7px;border-radius:4px}
+  .tile .type.yt{color:#b03030;background:#fbe9e9}
+  .tile .type.pdf{color:#855a1a;background:var(--amber-soft)}
+  .tile .type.epub{color:#5b4a9e;background:#efeafa}
+  .tile .type.th{color:var(--thai);background:#e6eef6}
+  .tile .type.aud{color:#1f6b52;background:#e6f2ec}
+  .tile .poster{margin:-14px -15px 11px;border-radius:15px 15px 0 0;overflow:hidden;background:#ded8ca}
+  .tile .poster img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+  .tile h4{font-size:14px;line-height:1.4;font-weight:600;letter-spacing:-.01em;margin-bottom:7px}
+  .tile .by{font-size:11.5px;color:var(--muted)}
+  .px{height:4px;background:#f0ece3;border-radius:99px;margin-top:11px;overflow:hidden}
+  .px i{display:block;height:100%;background:var(--teal);border-radius:99px}
+  .px.blue i{background:var(--thai)}
+  .tile .foot{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--muted);margin-top:6px}
+  .tile.drift{border-color:#ecd9bd;background:#fffdf7}
+  .tile.drift .foot span:last-child{color:#b07a26;font-weight:600}
+  .tile .act{position:absolute;top:11px;right:11px;opacity:0;transition:.15s}
+  .tile:hover .act{opacity:1}
+  .tile .act button{font:inherit;font-size:10.5px;padding:3px 9px;border-radius:6px;border:1px solid var(--line);background:#fff;color:var(--muted);cursor:pointer}
+  .tile .act button:hover{border-color:#c9b98f;color:#7a5a26}
+
+  /* ---- library home: what you are part-way through, and the shelves ---- */
+  .cont{margin:0 0 20px;grid-column:1/-1}
+  .cont h3{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);
+           margin:0 0 9px;font-weight:700}
+  .crow{display:flex;gap:11px;align-items:center;background:var(--card);border:1px solid var(--line);
+        border-radius:13px;padding:10px 12px;margin-bottom:8px;cursor:pointer;transition:.15s}
+  .crow:hover{border-color:var(--teal);box-shadow:0 8px 20px rgba(40,40,20,.06)}
+  .crow .ico{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-size:17px;
+             background:var(--teal-soft);color:var(--teal);flex:0 0 auto}
+  .crow .who{min-width:0;flex:1}
+  .crow .who b{display:block;font-size:13.5px;font-weight:600;line-height:1.35;
+               white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .crow .who small{display:block;font-size:11.5px;color:var(--muted);white-space:nowrap;
+                   overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+  .crow .left{font-size:11.5px;font-weight:600;color:var(--teal);white-space:nowrap;flex:0 0 auto}
+  .crow .px{margin-top:5px}
+  .chead{font-size:11px;color:var(--muted);margin:-6px 0 14px}
+  .tile.shelfTile{padding-bottom:11px}
+  .tile.shelfTile h4{margin-bottom:5px}
+
+  /* ---- one shelf ---- */
+  .libhead .bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .libhead .bar .barbtn{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  .sechead{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin:18px 0 2px;
+           padding-top:14px;border-top:1px solid var(--line)}
+  .sechead b{font-size:13px}
+  .sechead span{font-size:11.5px;color:var(--muted);min-width:0}
+  .srow{display:flex;gap:9px;align-items:baseline;padding:8px 2px;border-top:1px solid #efeadf;
+        font-size:13px;cursor:pointer;line-height:1.4}
+  .srow:hover{color:var(--teal)}
+  .srow .n{color:var(--muted);font-size:11px;min-width:1.7em;flex:0 0 auto}
+  .kshelf{font-size:11px;color:var(--muted);margin:-2px 0 6px}
+  .srow .mark{flex:0 0 auto;font-size:11px;width:1em;text-align:center;color:#c9c2b4}
+  .srow.done .mark{color:var(--teal)}
+  .srow.here .mark{color:#c08a00}
+  .srow .t{min-width:0;flex:1}
+  .srow .w{font-size:11px;color:var(--muted);white-space:nowrap;flex:0 0 auto;padding-left:8px}
+  .srow.done .t{color:var(--muted)}
+  .srow.here .t{font-weight:600}
+  .srow.book .mark{font-size:13px;width:1.1em;color:inherit}
+  .srow.book .t{font-weight:600}
+  .heremark{font-size:10px;color:var(--teal);background:var(--teal-soft);border-radius:4px;
+            padding:1px 5px;margin-left:6px;white-space:nowrap}
+  .crumb{font-size:11.5px;color:var(--muted);margin:0 0 10px;display:flex;gap:7px;
+         align-items:center;flex-wrap:wrap}
+  .crumb a{color:var(--teal);text-decoration:none;cursor:pointer}
+  .pager{display:flex;gap:8px;justify-content:space-between;margin:18px 0 4px;flex-wrap:wrap}
+  .pager .barbtn{max-width:48%;overflow:hidden;text-overflow:ellipsis}
+
+  .add{border:1.5px dashed #d8d1c2;background:transparent;border-radius:15px;display:grid;place-items:center;min-height:118px;color:var(--muted);font-size:12.5px;cursor:pointer;text-align:center;padding:14px}
+  .add:hover{border-color:var(--teal);color:var(--teal);background:#fbfaf5}
+  .add b{display:block;font-size:13px;color:var(--ink);margin-bottom:2px}
+
+  .shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:11px}
+  .shelf .tile{background:#f1eee6;border-color:#e0d9c9;padding:12px 14px}
+  .shelf .tile h4{font-size:13px;color:#4e4a42}
+  .shelf .tile .foot{color:#8b8474}
+  .shelf .tile .act{opacity:1;position:static;margin-top:9px}
+  .shelf .tile .act button{width:100%;padding:5px 0;font-size:11px}
+  .shelf-note{font-size:11.5px;color:#8a8478;margin:-4px 0 12px}
+
+  .nudge{background:#20242b;color:#f3f1ea;border-radius:15px;padding:13px 15px;display:flex;gap:11px;align-items:flex-start;margin-bottom:9px}
+  .nudge .ic{width:29px;height:29px;border-radius:8px;background:linear-gradient(180deg,#2aa79b,#12736b);flex:0 0 auto;display:grid;place-items:center;font-size:13px}
+  .nudge .ic.th{background:linear-gradient(180deg,#4a83b8,#2c5f8a)}
+  .nudge .txt{font-size:13px;line-height:1.45;min-width:0}
+  .nudge .txt .time{color:#9fb4b0;font-size:11px;display:block;margin-top:3px}
+  .nudge .acts{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
+  .nudge .acts button{font:inherit;font-size:11.5px;padding:4px 11px;border-radius:6px;border:1px solid #3b4048;background:#2b3037;color:#dfe3e8;cursor:pointer}
+  .nudge .acts button:hover{background:#353b43}
+  .state{display:flex;align-items:center;gap:8px;font-size:11.5px;color:#7a5a26;background:#fdf6e9;border:1px solid #f0e0c4;border-radius:9px;padding:7px 11px;margin-bottom:20px;flex-wrap:wrap}
+  .state b{color:#5e4519}
+  .state .ladder{display:flex;gap:3px;margin-left:auto}
+  .state .ladder i{width:16px;height:5px;border-radius:99px;background:#e6d3ae;display:block}
+  .state .ladder i.on{background:var(--amber)}
+
+  .cap{font-size:11.5px;color:var(--muted);margin:6px 0 0}
+
+  /* ---- Thai ---- */
+  .tgrid{display:grid;grid-template-columns:minmax(0,1fr) 292px;gap:22px;align-items:start}
+  .tcard{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:22px 24px;min-width:0}
+  .tcard .kicker{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--muted);margin-bottom:16px;flex-wrap:wrap}
+  .pill-s{font-size:10px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;padding:2px 7px;border-radius:4px;background:#e6eef6;color:var(--thai)}
+  .glyph{font-size:84px;line-height:1.05;color:var(--ink);margin:2px 0 2px}
+  .phon{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:2px}
+  .phon .ipa{font-size:13px;color:var(--thai);background:#f0f5fa;border:1px solid #dbe6f1;border-radius:5px;padding:2px 7px}
+  .phon .roman{font-size:15px;color:var(--ink);font-weight:600}
+  .phon .en{font-size:13px;color:var(--muted)}
+  .tchips{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 0}
+  .tchip{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;padding:3px 9px;border-radius:99px;border:1px solid var(--line);background:#f7f5ef;color:#4d4a42}
+  .tchip b{font-weight:700}
+  .tchip.high{background:#fbf0de;border-color:#f0dfc2;color:#8d6a25}
+  .tchip.low{background:#eef1fa;border-color:#dbe2f2;color:#3f6fb0}
+  .tchip.falling{background:#fbe9e9;border-color:#f2d8d8;color:#b03030}
+  .tchip.rising{background:#f2ecfb;border-color:#e3d9f2;color:#5b4a9e}
+  .tchip.ok{background:#e6f4ef;border-color:#cfe6dd;color:#12736b;border-style:solid}
+  .tchip.warn{background:#fdf3e7;border-color:#f0dcc0;color:#8d6a25}
+  .prov{font-size:11px;color:#8a8478;margin-top:10px}
+  .audio{display:flex;align-items:center;gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);flex-wrap:wrap}
+  .audio button{font:inherit;font-size:12.5px;padding:7px 14px;border-radius:9px;border:1px solid var(--line);background:#fff;cursor:pointer;display:flex;align-items:center;gap:7px}
+  .audio button:hover{background:#f5f2ea}
+  .audio .who{font-size:11.5px;color:var(--muted)}
+  .audio .playbtn.playing{border-color:var(--teal);background:var(--teal-soft);color:var(--teal);font-weight:700}
+  .audio .loop{display:flex;gap:2px;background:#f2efe7;border:1px solid var(--line);border-radius:9px;padding:3px}
+  .audio .loop button{font:inherit;font-size:11.5px;border:0;background:none;color:var(--muted);padding:3px 9px;border-radius:6px;cursor:pointer;line-height:1.4}
+  .audio .loop button:hover{color:var(--ink)}
+  .audio .loop button.on{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.07)}
+  .audio .count{font-size:11px;color:var(--teal);font-weight:700;min-width:30px}
+  .kbd{font:inherit;font-size:10.5px;border:1px solid #d8d1c2;border-bottom-width:2px;border-radius:4px;padding:0 5px;background:#fbfaf5;color:#6f6a60}
+  .kbdwrap{font-size:11px;color:#9a948a;margin-left:auto;display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+  .qbar{height:3px;background:#eeebe2;border-radius:99px;margin:2px 0 18px;overflow:hidden}
+  .qbar i{display:block;height:100%;background:var(--thai);border-radius:99px;transition:width .2s}
+  .prompt{font-size:13px;color:var(--muted);margin-top:16px}
+  .reveal{width:100%;margin-top:9px;padding:13px;font:inherit;font-size:13.5px;font-weight:700;border-radius:11px;border:1px dashed #bfdcd2;background:#f2fbf8;color:#0e5a54;cursor:pointer}
+  .reveal:hover{background:#e6f7f1;border-color:#8fc7b5}
+  .answerline{font-size:38px;font-weight:700;letter-spacing:-.025em;line-height:1.1;margin:15px 0 2px;color:var(--ink)}
+  .answerline small{font-size:13px;font-weight:500;color:var(--muted);letter-spacing:0;margin-left:9px}
+  /* the answer opens downwards inside the same card, it does not swap the face */
+  .ansfold{height:0;overflow:hidden;transition:height .3s cubic-bezier(.2,.7,.3,1)}
+  .ansinner{padding-top:17px;margin-top:15px;border-top:1px solid var(--line)}
+  .ansinner .answerline{margin-top:0}
+  .qfoot{margin-top:16px}
+  .donewrap{padding:26px 0 6px}
+  .donewrap .answerline{margin-top:0}
+  .donewrap .tchips{margin-top:14px}
+  .nextbtn{width:100%;margin-top:9px;padding:10px;font:inherit;font-size:12.5px;font-weight:600;border-radius:9px;border:1px solid var(--line);background:#fff;color:#4d4a42;cursor:pointer}
+  .nextbtn:hover{background:#f5f2ea;border-color:#c9c2b2}
+  .is-hidden{display:none !important}
+  .grade button{font:inherit;font-size:12.5px;padding:9px 4px;border-radius:9px;border:1px solid var(--line);background:#fff;cursor:pointer}
+  .grade button:hover{background:#f5f2ea}
+  .grade .g1{border-color:#e8cdc4;color:#a4523a}
+  .grade .g2{border-color:#ecdfc2;color:#8d6a25}
+  .grade .g3{border-color:#cfe3d0;color:#2c6b3f}
+  .grade .g4{background:var(--teal);border-color:var(--teal);color:#fff}
+  .grade .g4:hover{background:#0e5a54}
+
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:15px 17px;margin-bottom:14px}
+  .panel h4{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin-bottom:11px}
+  .tone{display:flex;align-items:center;gap:10px;padding:4px 0;font-size:12.5px}
+  .tone svg{flex:0 0 auto}
+  .tone .th{color:var(--muted);font-size:11.5px}
+  .tone .tagd{margin-left:auto;font-size:10.5px;color:var(--muted);background:#f2efe7;padding:1px 7px;border-radius:99px}
+  .pstat{margin-bottom:10px}
+  .pstat:last-child{margin-bottom:0}
+  .pstat .lab{display:flex;justify-content:space-between;color:var(--muted);font-size:11.5px;margin-bottom:4px}
+  .pstat .lab b{color:var(--ink);font-weight:600}
+  .particle{display:flex;align-items:center;gap:10px;font-size:12.5px}
+  .particle .w{font-size:21px;color:var(--ink)}
+  .particle .m{font-size:11.5px;color:var(--muted);line-height:1.35}
+  .particle .sw{margin-left:auto;font-size:10.5px;background:#f2efe7;border-radius:99px;padding:2px 8px;color:var(--muted)}
+
+  .dirsel{display:flex;gap:2px;background:#f2efe7;border:1px solid var(--line);border-radius:8px;padding:2px}
+  .dirsel button{font:inherit;font-size:11px;font-weight:600;border:0;background:none;color:var(--muted);padding:4px 9px;border-radius:6px;cursor:pointer}
+  .dirsel button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.07)}
+  .romantgl{font:inherit;font-size:11px;font-weight:600;border:1px solid var(--line);background:#f2efe7;color:var(--muted);padding:4px 8px;border-radius:7px;cursor:pointer;letter-spacing:.02em}
+  .romantgl.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.07)}
+  .readwait{margin-top:10px;font-size:13px;color:var(--muted)}
+  .tilebin{margin-left:auto;font:inherit;font-size:11px;line-height:1;padding:4px 7px;border:1px solid var(--line);
+    border-radius:6px;background:#fff;color:var(--muted);cursor:pointer;opacity:.65}
+  .tilebin:hover{opacity:1;color:#b3261e;border-color:#e6c3bf}
+  .tilebin.restore:hover{color:var(--teal);border-color:#cfe0da}
+  .binbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px;padding:10px 14px;
+    border:1px solid #e6d6c3;background:#fdf7ee;border-radius:10px;font-size:13px;color:#6b5b45}
+  .binbar .barbtn{margin-left:auto}
+  .barbtn.danger{color:#b3261e;border-color:#e6c3bf;background:#fff}
+  .binctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:-8px 0 16px}
+  .binctl .binhint{font-size:11.5px;color:var(--muted);max-width:52ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .plyrow{display:flex;gap:8px;margin:10px 0 4px;flex-wrap:wrap}
+  .fill{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;
+    max-height:none!important;z-index:9999;background:#000;border-radius:0!important;aspect-ratio:auto!important}
+  .viewsel{display:flex;gap:3px;background:#f2efe7;border:1px solid var(--line);border-radius:10px;padding:3px;margin-bottom:16px;width:fit-content}
+  .viewsel button{font:inherit;font-size:12.5px;font-weight:700;border:0;background:none;color:var(--muted);padding:7px 16px;border-radius:8px;cursor:pointer}
+  .viewsel button:hover{color:var(--ink)}
+  .viewsel button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.09)}
+  .enface{display:flex;gap:15px;align-items:flex-start;margin-top:14px}
+  .enface>div{order:1;min-width:0;flex:1}
+  .enface .thumb{order:2;margin-left:auto}   /* word first, picture to its right — same left edge as the Thai glyph */
+  .thumb{width:104px;height:104px;border-radius:15px;background:#faf8f2;border:1px solid var(--line);object-fit:contain;padding:8px;flex:0 0 auto}
+  .thumb.sm{width:32px;height:32px;border-radius:8px;padding:2px}
+  .say{font:inherit;font-size:11.5px;margin-top:8px;padding:5px 11px;border-radius:7px;border:1px solid var(--line);background:#fff;color:#4d4a42;cursor:pointer}
+  .say:hover{background:#f5f2ea;border-color:#c9c2b2}
+  .hintkeys{font-size:10.5px;color:#9a948a;margin-top:12px;display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+  .cats{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+  .cat{font-size:11.5px;padding:4px 10px;border-radius:99px;border:1px solid var(--line);background:#fff;color:var(--muted);cursor:pointer}
+  .cat:hover{border-color:#c9c2b2;color:var(--ink)}
+  .cat.on{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:600}
+  .dwrap{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:4px 2px;overflow:hidden}
+  .thumb.ts{width:78px;height:78px;border-radius:13px;padding:6px;margin:14px auto 12px;display:block}
+  .drow{display:flex;align-items:center;gap:12px;padding:8px 11px;border-bottom:1px solid #f1ede4;flex-wrap:wrap;cursor:pointer}
+  .drow:last-child{border-bottom:0}
+  .drow:hover{background:#f4fbf9}
+  .drow:hover .dth{color:var(--teal)}
+  .dth{font-size:21px;min-width:84px;color:var(--ink)}
+  .den{font-size:13px;flex:1 1 90px;min-width:76px;color:#4d4a42}
+  .dipa{font-size:11.5px;color:var(--thai);min-width:100px}
+  .dtone{display:flex;gap:4px;flex-wrap:wrap}
+  .dbtns{display:flex;gap:4px;margin-left:auto}
+  .dbtns button{font:inherit;font-size:10.5px;padding:3px 8px;border-radius:6px;border:1px solid var(--line);background:#fff;color:var(--muted);cursor:pointer;white-space:nowrap}
+  .dbtns button:hover{border-color:var(--teal);color:var(--teal)}
+  .dcount{font-size:11.5px;color:var(--muted);margin:10px 2px}
+  .dempty{font-size:12.5px;color:var(--muted);padding:18px 6px}
+  /* ---------- favourites ---------- */
+  .star{border:0;background:none;font:inherit;font-size:15px;line-height:1;color:#c9c3b4;cursor:pointer;padding:2px 5px;border-radius:6px;transition:color .15s,background .15s}
+  .star:hover{color:#e3a93a;background:#fdf6e9}
+  .star.on{color:#e3a93a}
+  .hero .star{position:absolute;top:12px;right:12px;color:#9fd6cf;font-size:18px;z-index:2}
+  .hero .star:hover,.hero .star.on{color:#ffd977;background:rgba(255,255,255,.14)}
+  .tile .foot .star{margin-left:auto;font-size:13px;line-height:1;align-self:center}
+  .kicker .star{margin-left:auto;font-size:16px}
+  .particle .star{margin-left:4px}
+  .type.yt{color:#b3261e;background:#fdecea}
+  .type.epub{color:#3f6fb0;background:#eaf1fb}
+  .type.pdf{color:#8d6a25;background:#fdf6e9}
+  .type.word,.type.phrase,.type.translation{color:#7a4fa3;background:#f3ecfb}
+  .favkinds{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+  .frow{display:flex;align-items:center;gap:12px;padding:10px 13px;border:1px solid var(--line);border-radius:12px;background:var(--card);margin-bottom:8px;cursor:pointer}
+  .frow:hover{border-color:#d8d1c2;box-shadow:0 4px 14px rgba(40,40,20,.05)}
+  .frow .type{font-size:10px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;padding:2px 7px;border-radius:4px;flex:0 0 auto}
+  .frow .ft{min-width:0;flex:1}
+  .frow .ft b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .frow .ft b.th{font-size:19px;line-height:1.35}
+  .frow .ft small{display:block;font-size:11.5px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .frow .open{font:inherit;font-size:11.5px;font-weight:700;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:5px 11px;cursor:pointer;flex:0 0 auto}
+  .frow .open:hover{background:#f7f5ee}
+  .fempty{border:1px dashed #ddd6c7;border-radius:14px;padding:34px 20px;text-align:center;color:var(--muted);font-size:12.5px;background:#fcfbf7;line-height:1.6}
+  .fempty b{display:block;color:var(--ink);font-size:14px;margin-bottom:5px}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(12px);background:#20242b;color:#f3f1ea;font-size:12.5px;padding:8px 15px;border-radius:8px;opacity:0;transition:.2s;pointer-events:none;z-index:9;max-width:88vw;text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%)}
+  .toast.hasundo{pointer-events:auto}
+  .toastundo{margin-left:10px;border:0;background:rgba(255,255,255,.18);color:#fff;font:inherit;font-weight:700;font-size:12px;padding:4px 11px;border-radius:7px;cursor:pointer}
+  .toastundo:hover{background:rgba(255,255,255,.28)}
+  .knote{margin:9px 0 0;font-size:12px;color:#a33a2c}
+  .hide{display:none !important}     /* !important is load-bearing: .srclist{display:grid} and
+                                        #cardList{display:flex} come later with equal-or-higher
+                                        specificity, so without it those panes never collapsed and
+                                        the detail opened underneath a 2000px list — "clicking
+                                        does nothing" */
+  @media(max-width:820px){
+    .tgrid{grid-template-columns:1fr}.glyph{font-size:70px}
+    .hero{grid-template-columns:1fr;gap:14px}
+    .ring{display:none}
+    .queue{margin-left:0}
+    .tile .act{opacity:1;position:static;margin-top:10px}
+  }
+  /* a thumb is not a mouse: the small controls get a real target on a phone */
+  @media(max-width:480px){
+    .dirsel button, .loop button, .audio .playbtn, .rate button,
+    .speed button, .kbtn, .star, .chk, .romantgl, .say{min-height:34px;min-width:34px;padding:7px 9px}
+    .loop button{padding:7px 10px}
+    .tabs{gap:4px}
+    .tab{padding:7px 10px}
+  }
+
+/* ---------- knowledge cards ---------- */
+#cardList{display:flex;flex-direction:column;gap:10px}
+.empty{border:1px dashed var(--line);border-radius:14px;padding:22px;color:var(--muted);
+       font-size:13.5px;line-height:1.6;background:#fffdf8}
+.kcard{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:16px 18px}
+.khead{display:flex;align-items:baseline;gap:10px;margin-bottom:6px;flex-wrap:wrap}
+.kk{font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;padding:2px 8px;border-radius:99px;
+  background:#eae5da;color:var(--muted);font-weight:600}
+.kk.principle{background:#e6f0ec;color:#2c6b5a}
+.kk.tactic{background:#e8eef7;color:#2f4f7a}
+.kk.warning{background:#f8e8e3;color:#8a4230}
+.kk.story{background:#f1ecf7;color:#5b4478}
+.ksrc{font-size:12px;color:var(--muted);cursor:pointer}
+.ksrc:hover{color:var(--teal)}
+.ksrc em{font-style:normal;color:var(--teal);font-variant-numeric:tabular-nums}
+.kcard h4{margin:2px 0 6px;font-size:15.5px;line-height:1.35;font-weight:600}
+.kwhy{margin:0 0 6px;font-size:13.5px;color:var(--ink);opacity:.82;line-height:1.5}
+.khow{margin:0 0 10px;font-size:13.5px;color:var(--muted);line-height:1.5}
+.khow b{color:var(--teal);font-weight:600}
+.kcard blockquote{margin:0;padding:10px 14px;border-left:3px solid var(--teal);
+  background:#fbf8f2;border-radius:0 8px 8px 0;font-size:14px;line-height:1.55;font-style:italic;color:#3b3a36}
+/* ---------- library ---------- */
+.libhead h2{font-size:19px;margin:0 0 4px}
+.libhead p{margin:0 0 14px;font-size:12.5px;color:var(--muted);line-height:1.5}
+.libbar{display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.libfilters{display:flex;gap:6px;flex-wrap:wrap}
+.fchip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px;
+  font-size:12.5px;cursor:pointer;color:var(--muted);font-family:inherit}
+.fchip:hover{color:var(--teal)}
+.fchip.on{background:var(--teal-soft);border-color:var(--teal);color:var(--teal);font-weight:600}
+#libQ,#cardQ{margin-left:auto;border:1px solid var(--line);background:var(--card);border-radius:10px;
+  padding:7px 11px;font-size:13px;min-width:210px;font-family:inherit;color:var(--ink)}
+#libQ:focus,#cardQ:focus{outline:2px solid var(--teal-soft);border-color:var(--teal)}
+#cardQ{flex:1 1 auto;margin-left:0;width:100%;min-width:0}   /* the whole bar, not a corner */
+
+/* ---------- the feed ---------- */
+.feedlist{display:grid;gap:12px}
+.feedcard{margin:0}
+.kchip{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;
+  padding:3px 9px;border-radius:99px;background:#eae5da;color:#5c5a52;white-space:nowrap}
+.kchip.recap{background:#e8eef7;color:#2f4f7a}
+.kchip.due{background:#f8e8e3;color:#8a4230}
+.kchip.alike{background:#f0ecf8;color:#5b4478}
+.kchip.shelf{background:var(--teal-soft);color:var(--teal)}
+.kchip.new{background:#eef0e6;color:#55603a}
+.kchip.ai{background:#eef0f2;color:#5b6470}
+.kscore{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;margin-left:auto}
+.kbtn.keep.on{background:#1f6b52;color:#fff;border-color:#1f6b52}
+.feedend{font-size:12.5px;color:var(--muted);margin:14px 0}
+.morebar{display:flex;justify-content:center;margin:14px 0 0}
+.feedhidden{margin:20px 0 0;font-size:12.5px;color:var(--muted)}
+.linkish{border:0;background:none;font:inherit;color:var(--teal);cursor:pointer;padding:0;
+  border-bottom:1px dotted rgba(0,0,0,.18)}
+.linkish:hover{border-bottom-color:var(--teal)}
+.hcard .kwhy{margin-bottom:0}
+a.ksrc{margin-left:auto;text-decoration:none}
+
+/* ---------- sources ---------- */
+.srchead h2{font-size:19px;margin:0 0 4px}
+.srchead p{margin:0 0 16px;font-size:12.5px;color:var(--muted);line-height:1.5;max-width:64ch}
+.srclist{display:grid;gap:12px}
+.srccard{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:14px 16px}
+.srccard .top{display:flex;align-items:baseline;gap:8px;justify-content:space-between}
+.srccard h3{margin:0;font-size:15px}
+.srccard .kind{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--teal);background:var(--teal-soft);border-radius:999px;padding:2px 8px;white-space:nowrap}
+.srccard .nums{margin:6px 0 10px;font-size:12px;color:var(--muted)}
+.srccard .item{display:flex;gap:9px;align-items:baseline;padding:7px 0;border-top:1px solid var(--line);font-size:13px;cursor:pointer;line-height:1.35}
+.srccard .item:hover{color:var(--teal)}
+.srccard .item .w{margin-left:auto;font-size:11px;color:var(--muted);white-space:nowrap;padding-left:8px}
+.srccard .item .badge{font-size:10px;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:0 4px;white-space:nowrap}
+.srccard .item.none{cursor:default;color:var(--muted);font-style:italic}
+#srcDetail .back{background:none;border:0;color:var(--teal);font-size:13px;cursor:pointer;padding:0 0 10px}
+#srcDetail h2{font-size:17px;margin:0 0 6px;line-height:1.35}
+#srcDetail .meta{font-size:12px;color:var(--muted);margin:0 0 12px;line-height:1.5}
+#srcDetail .meta a{color:var(--teal)}
+#srcDetail .tx{max-height:62vh;overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+#srcDetail .ln{display:flex;gap:10px;padding:5px 12px;font-size:13px;line-height:1.45;border-bottom:1px solid #f1ede5}
+#srcDetail .ln:hover{background:var(--teal-soft)}
+#srcDetail .ln time{font-variant-numeric:tabular-nums;color:var(--teal);cursor:pointer;flex:0 0 58px;font-size:12px;padding-top:2px}
+#srcDetail .ln span{flex:1}
+#srcDetail .para{padding:10px 13px;font-size:13.5px;line-height:1.6;border-bottom:1px solid #f1ede5}
+#srcDetail .para.hl{background:var(--amber-soft)}
+#srcDetail .fromcard{font:12px/1.45 -apple-system,system-ui,sans-serif;color:#6f6a5e;margin:-4px 0 10px}
+#srcDetail .fromcard.miss{color:#a8452c}
+#verChip{font:11px/1 -apple-system,system-ui,sans-serif;color:#c0b8a6;text-align:center;padding:20px 0 28px}
+#srcDetail #rdBody p.hl,#srcDetail .tx .ln.hl{background:var(--amber-soft);box-shadow:inset 3px 0 0 var(--amber,#d99a2b)}
+#srcDetail .para b{color:var(--muted);font-weight:600;margin-right:8px;font-size:11px}
+/* ---------- player + reader ---------- */
+.ply{margin:10px 0 6px}
+.ply iframe,.ply video{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background:#000}
+.ply audio{display:block;width:100%;margin:4px 0 2px}
+.morebar{display:flex;justify-content:center;padding:14px 0 4px}
+.vermodal{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;
+  background:rgba(28,26,23,.42);backdrop-filter:blur(2px);padding:18px}
+.verbox{background:#fffdf8;border-radius:16px;max-width:420px;width:100%;padding:18px 20px 20px;
+  box-shadow:0 18px 60px rgba(0,0,0,.22)}
+.verhead{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#8a8378;margin-bottom:6px}
+.verth{font-size:40px;line-height:1.25;margin:6px 0 2px;font-weight:600}
+.verrow{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.vercat{font-size:12px;color:#8a8378}
+.verwhy{font-size:12.5px;line-height:1.55;color:#6f685e;margin:4px 0 14px}
+.verlab{display:block;font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;color:#8a8378;margin-bottom:9px}
+.verlab input{display:block;width:100%;margin-top:4px;padding:9px 11px;border:1px solid #e4ddcf;border-radius:9px;
+  background:#fff;font-size:16px;color:#2b2a27;font-family:inherit}
+.verlab input:focus{outline:none;border-color:#c9bda3}
+.verbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.verbtns .barbtn{flex:1 1 auto}
+.barbtn.ghost{background:transparent;color:#8a8378}
+.warn{margin:10px 0 12px;padding:11px 13px;border-radius:10px;background:#fdf6e9;border:1px solid #efe0c2;
+      font-size:12.5px;line-height:1.55;color:#7a6320}
+.warn b{color:#6b5416}
+.warn .barbtn{margin-left:6px;border-color:#e2cf9f;background:#fffdf7}
+.kfoot{display:flex;align-items:center;gap:8px;margin-top:12px;padding-top:11px;border-top:1px solid #f1ede5;flex-wrap:wrap}
+.kbtn{font:inherit;font-size:12.5px;font-weight:600;padding:6px 13px;border-radius:8px;cursor:pointer;
+      border:1px solid var(--line);background:var(--card);color:var(--muted)}
+.kbtn.keep{color:#1f6b52;border-color:#bcd9cd;background:#eff7f3}
+.kbtn.keep:hover{background:#e2f1e9;border-color:#8fc4ae}
+.kbtn.drop{color:#a33a2c;border-color:#e8cdc8;background:#fdf2f0}
+.kbtn.drop:hover{background:#fae5e1}
+.kbtn.undo{color:var(--teal)}
+.kstat{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:#9a948a}
+.kfoot .ksrc{margin-left:auto;font-size:11.5px}
+.resume{font-size:12px;color:var(--muted);margin:0 0 12px}
+.resume b{color:var(--teal);font-weight:600}
+.rdtop{display:flex;gap:6px;align-items:center;margin:10px 0 6px}
+.rdtop select{flex:1;min-width:0;font:inherit;font-size:12.5px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:inherit}
+.barbtn{font:inherit;font-size:12.5px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--teal);cursor:pointer;text-decoration:none;white-space:nowrap}
+.barbtn:hover{border-color:var(--teal)}
+.rdline{font-size:12px;color:var(--muted);margin:0 0 10px}
+.reader{max-height:62vh;overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:16px 18px;line-height:1.68;font-size:14.5px}
+.reader h1,.reader h2,.reader h3{font-size:16px;margin:0 0 10px;line-height:1.3}
+.reader p{margin:0 0 12px}
+/* the book as a page: full screen, no card, no site around it */
+#rdFull{display:none}
+#rdFull.on{display:flex;flex-direction:column;position:fixed;inset:0;z-index:90;height:100dvh;
+  background:var(--bg);color:var(--ink)}
+body.rflock{overflow:hidden}
+.rfbar{display:flex;gap:6px;align-items:center;padding:8px 10px;padding-top:calc(8px + env(safe-area-inset-top));
+  background:var(--card);border-bottom:1px solid var(--line);flex:0 0 auto}
+.rftoc{flex:1;min-width:0;font:inherit;font-size:13px;padding:8px;border:1px solid var(--line);
+  border-radius:8px;background:var(--card);color:inherit}
+.rfbtn{font:inherit;font-size:15px;line-height:1;padding:8px 11px;border:1px solid var(--line);
+  border-radius:8px;background:var(--card);color:var(--teal);cursor:pointer}
+.rfbtn:hover{border-color:var(--teal)}
+#rfBody{flex:1 1 auto;overflow:auto;-webkit-overflow-scrolling:touch;
+  padding:22px max(20px, calc((100vw - 42em)/2)) 80px;
+  line-height:1.78;font-size:18.5px;background:var(--bg)}
+#rfBody .chap{max-width:42em;margin:0 auto}
+#rfBody h1,#rfBody h2,#rfBody h3{font-size:1.08em;margin:0 0 12px;line-height:1.3}
+#rfBody p{margin:0 0 14px}
+#rfBody blockquote{margin:0 0 14px;padding-left:14px;border-left:3px solid var(--line);color:var(--muted)}
+.rfline{flex:0 0 auto;padding:8px max(20px, calc((100vw - 42em)/2)) calc(10px + env(safe-area-inset-bottom));
+  font-size:12px;color:var(--muted);background:var(--card);border-top:1px solid var(--line);
+  transition:opacity .18s}
+#rdFull.quiet .rfbar{display:none}
+#rdFull.quiet .rfline{display:none}          /* the text gets the whole screen */
+@media (max-width:520px){
+  #rfBody{padding:18px 18px 70px}
+  .rfline{padding-left:18px;padding-right:18px}
+}
+.reader img{max-width:100%;height:auto;border-radius:8px}
+.reader pre,.reader code{font-size:12.5px;white-space:pre-wrap;overflow-wrap:anywhere}
+.reader blockquote{margin:0 0 12px;padding-left:12px;border-left:3px solid var(--teal-soft);color:var(--muted)}
+.offbar{display:flex;gap:9px;align-items:center;margin:4px 0 14px}
+.offok{font-size:12px;color:var(--teal);font-weight:600}
+.docframe{width:100%;height:66vh;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+
+/* ---------- Drive mode: one tap, then it plays on its own ---------- */
+.drivebar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 4px;padding:12px 14px;
+  background:var(--card);border:1px solid var(--line);border-radius:14px}
+.drivego{font:inherit;font-size:15px;font-weight:700;padding:11px 18px;border-radius:11px;border:0;
+  background:var(--teal);color:#fff;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.drivego:active{transform:scale(.98)}
+.drivechips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.drivechips .lab{font-size:12px;color:var(--muted);margin-right:2px}
+.drivenote{flex-basis:100%;font-size:12px;color:var(--muted);margin:0}
+#driveSheet{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column;
+  padding:16px 16px calc(16px + env(safe-area-inset-bottom));overflow:auto}
+#driveSheet.hide{display:none}
+.dtop{display:flex;align-items:center;gap:10px}
+.dtop h3{margin:0;font-size:15px;flex:1}
+.dnow{margin:22px 0 10px;padding:20px 18px;background:var(--card);border:1px solid var(--line);border-radius:16px}
+.dnow .what{font-size:11px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;color:var(--teal)}
+.dnow .what.card{color:var(--plum)}
+.dnow .ttl{font-size:21px;font-weight:700;line-height:1.25;margin:6px 0 4px}
+.dnow .sub{font-size:13px;color:var(--muted)}
+.dbar{height:6px;border-radius:99px;background:#ece7dc;margin:14px 0 4px;overflow:hidden}
+.dbar i{display:block;height:100%;background:var(--teal);width:0}
+.dtime{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.dctl{display:flex;justify-content:center;gap:14px;margin:18px 0 8px}
+.dctl button{font:inherit;width:68px;height:68px;border-radius:50%;border:1px solid var(--line);
+  background:var(--card);font-size:24px;cursor:pointer;color:var(--ink)}
+.dctl button.big{width:84px;height:84px;background:var(--teal);color:#fff;border:0;font-size:30px}
+.dleft{font-size:13px;color:var(--muted);text-align:center;margin:4px 0 14px}
+.dq{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.dq li{display:flex;gap:10px;align-items:baseline;padding:9px 2px;border-bottom:1px solid var(--line);font-size:13.5px}
+.dq li .k{flex:0 0 18px;text-align:center}
+.dq li .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dq li .d{color:var(--muted);font-size:12px;white-space:nowrap}
+.dq li.done{opacity:.45}
+.dq li.on{font-weight:700}
+.dq li.card .t{color:#6b5a86;font-style:italic}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="logo" id="logoBtn" role="button" tabindex="0" onclick="showVersion()"
+       onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showVersion()}"
+       title="Version and diagnostics"><span class="el">🐘</span> Trunk</div>
+
+  <div class="grow"></div>
+  <div class="crew" id="crew"></div>
+</header>
+
+<!-- The logo opens this: the one place that says what build this device is running. -->
+<div id="verSheet" class="hide" onclick="if(event.target===this)hideVersion()">
+  <div class="vcard">
+    <h3>Trunk <span id="verNum"></span></h3>
+    <div class="vsub" id="verSub">what this device is actually running</div>
+    <div id="verRows"></div>
+    <div class="vbtns">
+      <button class="primary" onclick="location.reload()">Reload app</button>
+      <button onclick="hideVersion()">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab on" data-tab="lib">Library</button>
+  <button class="tab" data-tab="cards">Cards <span class="n" id="cardN">0</span></button>
+  <button class="tab" data-tab="thai">ภาษาไทย <span class="n" id="thaiN">0</span></button>
+  <button class="tab" data-tab="src">Sources <span class="n" id="srcN">0</span></button>
+  <button class="tab" data-tab="fav">★ Favourites <span class="n" id="favN">0</span></button>
+</div>
+
+<!-- ================= LIBRARY ================= -->
+<section id="lib">
+
+  <!-- Drive mode: one tap and it keeps playing, screen off, from where you stopped -->
+  <div class="drivebar" id="driveBar">
+    <button class="drivego" onclick="driveStart()" aria-label="Start Drive mode">▶ Drive</button>
+    <div class="drivechips" id="driveChips" role="group" aria-label="How long">
+      <span class="lab">How long?</span>
+      <button class="fchip" data-min="10">10 min</button>
+      <button class="fchip" data-min="20">20</button>
+      <button class="fchip" data-min="45">45</button>
+      <button class="fchip" data-min="90">90</button>
+      <button class="fchip on" data-min="0">Keep going</button>
+    </div>
+    <p class="drivenote" id="driveNote">Plays what you're into, then the next in each series, with one idea read out between tracks.</p>
+  </div>
+
+  <div class="libhead" id="libHead">
+    <h2>Library</h2>
+    <p id="libSummary">Loading…</p>
+    <div class="binbar hide" id="binBar">
+      <span>Binned items are hidden from the library and the cards. Nothing is deleted until you empty the bin, and the files on the drive are never touched.</span>
+      <button class="barbtn danger" onclick="emptyBin()">Empty bin</button>
+    </div>
+  </div>
+
+  <div class="libbar" id="libBar">
+    <div class="libfilters" id="libFilters">
+      <button class="fchip on" data-kind="all">Shelves</button>
+      <button class="fchip" data-kind="items">All items</button>
+      <button class="fchip" data-kind="video">Videos</button>
+      <button class="fchip" data-kind="article">Articles</button>
+      <button class="fchip" data-kind="pdf">PDFs</button>
+      <button class="fchip" data-kind="epub">Books</button>
+      <button class="fchip" data-kind="audio">Audio</button>
+      <button class="fchip" data-kind="bin" id="binChip">Bin<span id="binCount"></span></button>
+    </div>
+    <input id="libQ" type="search" placeholder="Search titles…" aria-label="Search titles">
+  </div>
+
+  <div class="grid" id="libGrid"></div>
+  <div id="shelfView" class="hide"></div>
+</section>
+
+
+<!-- ================= DRIVE ================= -->
+<div id="driveSheet" class="hide" role="dialog" aria-label="Drive mode">
+  <div class="dtop">
+    <h3>🐘 Drive</h3>
+    <button class="barbtn" onclick="driveClose()">Close</button>
+  </div>
+  <div class="dnow">
+    <div class="what" id="dWhat">Loading…</div>
+    <div class="ttl" id="dTitle"></div>
+    <div class="sub" id="dSub"></div>
+    <div class="dbar"><i id="dBar"></i></div>
+    <div class="dtime"><span id="dAt"></span><span id="dLen"></span></div>
+  </div>
+  <div class="dctl">
+    <button onclick="drivePrev()" aria-label="Back 15 seconds or replay the idea">⏮</button>
+    <button class="big" id="dPlay" onclick="driveToggle()" aria-label="Play or pause">⏸</button>
+    <button onclick="driveNext()" aria-label="Skip">⏭</button>
+  </div>
+  <div class="dleft" id="dLeft"></div>
+  <ul class="dq" id="dQueue"></ul>
+</div>
+
+<!-- ================= CARDS ================= -->
+<section id="cards" class="hide">
+
+  <div class="viewsel" role="group" aria-label="Cards view">
+    <button data-cv="feed" class="on" onclick="setCardView('feed')">For you</button>
+    <button data-cv="saved" onclick="setCardView('saved')">Saved</button>
+    <button data-cv="search" onclick="setCardView('search')">Search</button>
+  </div>
+
+  <div id="feedPane">
+    <div class="libhead">
+      <h2>For you</h2>
+      <p id="feedLine">Reading your shelves…</p>
+    </div>
+    <div id="feedList" class="feedlist"></div>
+    <div class="morebar hide" id="feedMoreBar"><button class="barbtn" onclick="loadFeed(false)">More</button></div>
+    <p class="feedend hide" id="feedEnd">That is everything worth showing right now. Nothing is waiting on you.</p>
+  </div>
+
+  <div id="savedPane" class="hide">
+    <div class="libhead">
+      <h2>Saved</h2>
+      <p id="savedLine">Loading…</p>
+    </div>
+    <div id="savedList" class="feedlist"></div>
+  </div>
+
+  <div id="searchPane" class="hide">
+    <div class="libbar">
+      <input id="cardQ" type="search" placeholder="Search claims, quotes and titles…"
+             aria-label="Search cards" oninput="onCardQ(this.value)">
+    </div>
+    <div class="libhead"><p id="cardSummary">Search the whole card library.</p></div>
+    <div id="cardList" class="feedlist"></div>
+  </div>
+
+  <p class="feedhidden">
+    <button class="linkish" onclick="showHidden()">Hidden by AI (<span id="hiddenN">0</span>)</button>
+  </p>
+
+  <div id="hiddenPane" class="hide">
+    <div class="libhead"><h2>Not shown</h2><p id="hiddenLine"></p></div>
+    <div id="hiddenList" class="feedlist"></div>
+  </div>
+</section>
+
+<!-- ================= THAI ================= -->
+<section id="thai" class="hide">
+
+  <div class="viewsel" role="group" aria-label="Thai view">
+    <button data-view="card" class="on" onclick="setView('card')">Card</button>
+    <button data-view="dict" onclick="setView('dict')">Dictionary <span style="opacity:.5" id="dictN">0</span></button>
+  </div>
+
+  <div class="capture" style="margin-bottom:16px">
+    <span class="lab" style="font-size:12px;color:var(--muted)"><b id="thaiNew" style="color:var(--ink)">— new today</b> · <span id="thaiCap">cap is 10 a day</span></span>
+    <div style="margin-left:auto" class="tchips" style="margin:0">
+      <span class="tchip ok" id="thaiVerified">— verified</span>
+      <span class="tchip warn" id="thaiPending" style="display:none;cursor:pointer" title="check the drafted words">— need your ear</span>
+      <span class="tchip" id="nudgeChip" style="cursor:pointer" title="one notification a day when words are waiting">🔔 nudges</span>
+    </div>
+  </div>
+
+  <div id="viewCard">
+  <div class="tgrid">
+    <div>
+      <div class="tcard">
+        <div class="kicker">
+          <div class="dirsel" role="group" aria-label="Card direction">
+            <button data-dir="th2en" class="on" onclick="setDir('th2en')">ไทย → EN</button>
+            <button data-dir="en2th" onclick="setDir('en2th')">EN → ไทย</button>
+          </div>
+          <span id="cardPos">loading…</span>
+          <button class="romantgl" id="romanTgl" onclick="toggleRoman()" title="Show or hide romanisation" aria-pressed="false">abc</button>
+          <button class="star" id="cardStar" onclick="event.stopPropagation();toggleFav(this.dataset)" aria-label="Favourite this word">☆</button>
+        </div>
+        <div class="qbar"><i id="qbar" style="width:17%"></i></div>
+
+        <div id="cardFront"></div>
+        <div class="ansfold" id="ansFold"><div class="ansinner" id="cardBack"></div></div>
+
+        <div class="audio" id="audioRow">
+          <button class="playbtn" id="playBtn" onclick="togglePlay()">▶ <span id="playLbl">Play</span></button>
+          <div class="loop" role="group" aria-label="Repeat count">
+            <button data-n="1" onclick="setRepeat(1)">1×</button>
+            <button data-n="3" onclick="setRepeat(3)">3×</button>
+            <button data-n="5" onclick="setRepeat(5)">5×</button>
+            <button data-n="0" onclick="setRepeat(0)">loop</button>
+          </div>
+          <span class="count" id="playCount"></span>
+          <span class="who">Thai voice · 1.2 s gap so you can say it back</span>
+        </div>
+
+        <div class="hintkeys"><span class="kbd">space</span> reveal <span class="kbd">→</span> next <span class="kbd">1–4</span> grade</div>
+      </div>
+    </div>
+
+    <aside>
+      <div class="panel">
+        <h4>Your polite particle</h4>
+        <div class="particle">
+          <span class="w thai-font" id="particleWord">ครับ</span>
+          <span class="m" id="particleMeta">kráp — every phrase you practise ends this way</span>
+          <span class="sw" id="particleSw">me · male</span>
+          <button class="star" id="particleStar" onclick="event.stopPropagation();toggleFav(this.dataset)" aria-label="Favourite this phrase">☆</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h4>The five tones</h4>
+        <div class="tone"><svg width="46" height="18"><path d="M2 9 H44" stroke="#12736b" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span>mid</span><span class="th thai-font">สามัญ</span><span class="tagd">1</span></div>
+        <div class="tone"><svg width="46" height="18"><path d="M2 7 C18 9 30 11 44 13" stroke="#3f6fb0" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span>low</span><span class="th thai-font">เอก</span><span class="tagd">2</span></div>
+        <div class="tone"><svg width="46" height="18"><path d="M2 4 C16 6 30 12 44 16" stroke="#c86b8a" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span>falling</span><span class="th thai-font">โท</span><span class="tagd">3</span></div>
+        <div class="tone"><svg width="46" height="18"><path d="M2 12 C14 8 22 4 30 4 C38 4 42 8 44 11" stroke="#e39a3c" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span>high</span><span class="th thai-font">ตรี</span><span class="tagd">4</span></div>
+        <div class="tone"><svg width="46" height="18"><path d="M2 15 C14 14 24 10 34 5 C38 3 41 2 44 2" stroke="#9a6bc8" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span>rising</span><span class="th thai-font">จัตวา</span><span class="tagd">5</span></div>
+      </div>
+
+      <div class="panel">
+        <h4>Progress</h4>
+        <div class="pstat"><div class="lab"><span>Words</span><b>27 / 150</b></div><div class="px blue"><i style="width:18%"></i></div></div>
+        <div class="pstat"><div class="lab"><span>Phrases</span><b>4 / 60</b></div><div class="px blue"><i style="width:7%"></i></div></div>
+        <div class="pstat"><div class="lab"><span>Day streak</span><b>9</b></div><div class="px blue"><i style="width:64%"></i></div></div>
+        <div class="pstat"><div class="lab"><span>Today</span><b>12 due</b></div><div class="px blue"><i style="width:40%"></i></div></div>
+      </div>
+
+      <div class="panel" style="background:#fdf6e9;border-color:#f0e0c4">
+        <h4 style="color:#8d6a25">Before you trust the audio</h4>
+        <div style="font-size:12px;color:#6b5a3a;line-height:1.45">Piper and TLTK share one pronunciation source, so a wrong tone sounds as convincing as a right one. Five items are flagged where a second dictionary disagrees — those are the only ones that need your ear.</div>
+      </div>
+    </aside>
+  </div>
+  </div><!-- /viewCard -->
+
+  <div id="viewDict" class="hide">
+    <div class="capture" style="margin-bottom:14px">
+      <input id="dq" placeholder="Search Thai, English or IPA — water, รถ, kʰaːw3" oninput="renderDict()" aria-label="Search the dictionary">
+      <button onclick="clearSearch()">Clear</button>
+      <span class="drop">Tap any word to open its card and hear it</span>
+    </div>
+    <div class="cats" id="cats"></div>
+    <div class="dcount" id="dcount">loading…</div>
+    <div class="dwrap"><div id="drows"></div></div>
+  </div>
+</section>
+
+<!-- ================= FAVOURITES ================= -->
+<section id="fav" class="hide">
+  <div style="margin:0 0 16px">
+    <h2 style="font-size:19px;margin:0 0 4px">Favourites</h2>
+    <p style="margin:0;font-size:12.5px;color:var(--muted);line-height:1.5">
+      Everything you star lands here — audiobooks, videos, EPUBs, PDFs, Thai words and phrases —
+      in one list, whatever it came from. Tap the ☆ anywhere to add, tap it again to remove.
+    </p>
+  </div>
+  <div class="favkinds" id="favKinds"></div>
+  <div id="favRows"></div>
+</section>
+
+<!-- ================= SOURCES ================= -->
+<section id="src" class="hide">
+  <div class="srchead" id="srcHead">
+    <h2>Sources</h2>
+    <p>Creators Trunk reads. Captions and article text are kept locally; the video stays on YouTube.
+       Every card built from these can only quote text that appears here, with a timestamp or paragraph
+       pointing back to it.</p>
+  </div>
+  <div id="srcList" class="srclist"></div>
+  <div id="srcDetail" class="hide"></div>
+</section>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- library: the home page — what you are part-way through, and the shelves ---------- */
+let libKind = 'all', libQ = '', LIB_HOME = null, LIB_SCROLL = 0, ITEM_FROM = null,
+    LIB_SHELF = null;
+const SHELF_TYPES = {series:['','Shelf'], single:['','Single'], youtube:['yt','YouTube'],
+                     articles:['','Articles'], pdfs:['pdf','PDFs']};
+const KIND_ICON = {video:'▶', audio:'♪', epub:'▤', pdf:'▤', article:'✎'};
+function fmtMins(m){
+  m = Math.max(0, Math.round(+m || 0));
+  if (m < 1) return 'under a minute';
+  if (m < 60) return m + ' min';
+  const h = Math.floor(m / 60), r = m % 60;
+  return h + ' h' + (r ? ' ' + r + ' min' : '');
+}
+function fmtClock(s){
+  s = Math.max(0, Math.round(+s || 0));
+  const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), ss = s % 60;
+  return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(ss).padStart(2, '0');
+}
+function stateWord(it){
+  if (it.state === 'done') return 'finished';
+  if (it.state === 'partial'){
+    if (it.companion) return bookPct(it.pct);
+    if (it.pct && !it.position_ms)
+      return Math.round(it.pct) + '% through' + (it.locator ? ', at ' + it.locator : '');
+    const p = (it.position_ms || 0) / 1000;
+    return p ? 'stopped at ' + fmtClock(p) : 'started';
+  }
+  return '';
+}
+function libMeta(it){
+  if (it.kind === 'video' || it.kind === 'audio'){
+    const dur = it.duration_s ? srcDur(it.duration_s) : '';
+    if (it.path) return [dur, it.author || 'local file'].filter(Boolean).join(' · ');
+    return [dur, it.transcript_state === 'fetched'
+      ? (it.lines || 0) + ' caption lines' : 'no transcript yet'].filter(Boolean).join(' · ');
+  }
+  if (it.kind === 'epub') return (it.words || 0).toLocaleString() + ' words · book';
+  return (it.words || 0).toLocaleString() + ' words';
+}
+const LIB_TYPES = {video:['yt','Video'], audio:['aud','Audio'], pdf:['pdf','PDF'],
+                   epub:['epub','Book'], article:['','Article']};
+function libTile(it, inBin){
+  const t = LIB_TYPES[it.kind] || LIB_TYPES.article;
+  const cls = t[0], label = t[1];
+  const bin = inBin
+    ? '<button class="tilebin restore" onclick="event.stopPropagation();binItem(' + it.id + ',1)">Restore</button>'
+    : '<button class="tilebin" title="Move to bin" onclick="event.stopPropagation();binItem(' + it.id + ')">Bin</button>';
+  const poster = it.thumb
+    ? '<div class="poster"><img loading="lazy" alt="" src="/img/' + encodeURIComponent(it.thumb) + '"></div>' : '';
+  /* a search result is never an orphan: it says which shelf it came out of */
+  const where = it.shelf_title
+    ? '<div class="chead" style="margin:6px 0 0">' + srcEsc(it.shelf_title)
+      + (it.section ? ' › ' + srcEsc(it.section) : '') + '</div>' : '';
+  return '<div class="tile" onclick="openItem(' + it.id + ')">' + poster
+    + '<div class="top"><span class="type ' + cls + '">' + label + '</span>'
+    + (it.path && (it.kind === 'video' || it.kind === 'audio') ? '<span class="type aud">offline</span>' : '')
+    + bin
+    + '</div>'
+    + '<h4>' + srcEsc(it.title) + '</h4>'
+    + '<div class="by">' + srcEsc(it.source_name || 'unknown source') + ' · ' + libMeta(it) + '</div>'
+    + where
+    + '</div>';
+}
+
+/* what you were in the middle of, newest first — the top of the Library */
+function contRow(it){
+  const where = [it.shelf_title, it.section].filter(Boolean).map(srcEsc).join(' › ');
+  /* a book has no running order: "item 3 of 12" would be a lie about where you are */
+  const line = [stateWord(it), (!it.companion && it.of) ? 'item ' + it.at + ' of ' + it.of : ''].filter(Boolean).join(' · ');
+  const pct = it.pct ? Math.max(3, Math.min(100, it.pct)) : 0;
+  const open = it.companion ? 'readBook(' + it.id + ')' : 'openItem(' + it.id + ')';
+  return '<div class="crow" onclick="' + open + '">'
+    + '<div class="ico">' + (it.companion ? '📖' : (KIND_ICON[it.kind] || '•')) + '</div>'
+    + '<div class="who"><b>' + srcEsc(it.title) + '</b>'
+    +   '<small>' + where + (line ? ' · ' + line : '') + '</small>'
+    +   (pct ? '<div class="px"><i style="width:' + pct + '%"></i></div>' : '')
+    + '</div>'
+    + '<div class="left">' + (it.left_minutes > 0 ? fmtMins(it.left_minutes) + ' left' : 'nearly there') + '</div>'
+    + '</div>';
+}
+function shelfTile(s, i){
+  const t = SHELF_TYPES[s.type] || SHELF_TYPES.series;
+  const pct = s.items ? Math.round(100 * s.done / s.items) : 0;
+  const bits = [s.items + (s.items === 1 ? ' item' : ' items')];
+  if (s.sections) bits.push(s.sections + (s.sections === 1 ? ' part' : ' parts'));
+  if (s.cards) bits.push(s.cards + ' card' + (s.cards === 1 ? '' : 's'));
+  if (s.book_id) bits.push('+ book to read');
+  return '<div class="tile shelfTile" onclick="openShelfAt(' + i + ')">'
+    + '<div class="top"><span class="type ' + t[0] + '">' + t[1] + '</span>'
+    + (s.progress_n ? '<span class="type aud">' + s.progress_n + ' in progress</span>' : '') + '</div>'
+    + '<h4>' + srcEsc(s.title) + '</h4>'
+    + '<div class="by">' + bits.join(' · ') + '</div>'
+    + '<div class="px"><i style="width:' + pct + '%"></i></div>'
+    + '<div class="foot"><span>' + (s.done ? s.done + ' finished'
+        : s.progress_n ? 'started' : 'not started') + '</span>'
+    + '<span>' + (s.n && s.done >= s.n ? 'finished'
+        : s.minutes_left ? fmtMins(s.minutes_left) + ' left' : '') + '</span></div>'
+    + '</div>';
+}
+
+function wantNewTab(){
+  const standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches)
+    || navigator.standalone === true;
+  const touch = window.matchMedia && matchMedia('(hover: none) and (pointer: coarse)').matches;
+  return !standalone && !touch;
+}
+/* a shelf is a page of its own, so on a desktop it gets its own tab — like an item */
+function openShelfAt(i){
+  const s = LIB_HOME && LIB_HOME.shelves[i];
+  if (!s) return;
+  if (wantNewTab() && !location.hash.startsWith('#shelf=')){
+    const w = window.open(location.pathname + '#shelf=' + encodeURIComponent(s.key), '_blank');
+    if (w) return;
+  }
+  openShelf(s.key);
+}
+async function openShelf(key, push){
+  const view = document.getElementById('shelfView');
+  if (!view) return;
+  LIB_SCROLL = window.scrollY;
+  ['libHead', 'libBar', 'libGrid'].forEach(id => {
+    const el = document.getElementById(id); if (el) el.classList.add('hide');
+  });
+  view.classList.remove('hide');
+  window.scrollTo(0, 0);
+  LIB_SHELF = key;
+  view.innerHTML = '<div class="tile" style="cursor:default"><div class="by">Opening the shelf…</div></div>';
+  if (push !== false) history.replaceState(null, '', '#shelf=' + encodeURIComponent(key));
+  try{
+    const d = await (await fetch('/api/shelves/' + encodeURIComponent(key)
+      + '?profile=' + encodeURIComponent(TRUNK_PROFILE()))).json();
+    if (!d.shelf) throw new Error('no such shelf');
+    view.innerHTML = shelfPage(d.shelf);
+  }catch(e){
+    view.innerHTML = '<button class="back" onclick="closeShelf()">‹ Library</button>'
+      + '<div class="tile" style="cursor:default"><div class="by">Could not open that shelf.</div></div>';
+  }
+}
+function closeShelf(clearHash){
+  const view = document.getElementById('shelfView');
+  if (!view) return;
+  view.classList.add('hide');
+  view.innerHTML = '';
+  LIB_SHELF = null;
+  ['libHead', 'libBar', 'libGrid'].forEach(id => {
+    const el = document.getElementById(id); if (el) el.classList.remove('hide');
+  });
+  if (clearHash !== false) history.replaceState(null, '', location.pathname + location.search);
+  window.scrollTo(0, LIB_SCROLL || 0);
+}
+function shelfRow(it, n){
+  const cls = it.state === 'done' ? ' done' : it.state === 'partial' ? ' here' : '';
+  const mark = it.state === 'done' ? '✓' : it.state === 'partial' ? '◐' : '○';
+  const w = [it.minutes ? fmtMins(it.minutes) : '', it.cards ? it.cards + ' card' + (it.cards === 1 ? '' : 's') : '']
+    .filter(Boolean).join(' · ');
+  return '<div class="srow' + cls + '" onclick="openItemFromShelf(' + it.id + ')">'
+    + '<span class="mark">' + mark + '</span>'
+    + '<span class="n">' + n + '</span>'
+    + '<span class="t">' + srcEsc(it.title)
+    + (it.state === 'partial' ? '<span class="heremark">here</span>' : '') + '</span>'
+    + '<span class="w">' + w + '</span></div>';
+}
+function shelfPage(s){
+  const bits = [s.items + (s.items === 1 ? ' item' : ' items')];
+  if (s.sections) bits.push(s.sections + (s.sections === 1 ? ' part' : ' parts'));
+  bits.push(s.done + ' finished');
+  if (s.progress_n) bits.push(s.progress_n + ' in progress');
+  bits.push(s.minutes_left ? fmtMins(s.minutes_left) + ' left' : 'all done');
+  const cards = s.cards
+    ? s.cards + ' card' + (s.cards === 1 ? '' : 's') + (s.kept ? ' · ' + s.kept + ' kept' : '')
+    : 'no cards yet';
+  const go = s.next
+    ? '<button class="barbtn play" onclick="openItemFromShelf(' + s.next.id + ')">'
+      + (s.progress_n || s.done ? '▶ Continue · ' : '▶ Start · ') + srcEsc(s.next.title) + '</button>'
+    : '';
+  const bin = s.key.indexOf('dir:') === 0
+    ? '<button class="barbtn" onclick="binShelf()">Bin this shelf</button>' : '';
+  /* the reading copy of the audiobook: on the shelf, but not one of its lessons */
+  let book = '';
+  if (s.book){
+    const w = [s.book.minutes ? fmtMins(s.book.minutes) + ' to read' : '',
+               s.book.pct ? bookPct(s.book.pct) : '',
+               s.book.cards ? s.book.cards + ' card' + (s.book.cards === 1 ? '' : 's') : '']
+      .filter(Boolean).join(' · ');
+    book = '<div class="srow book" onclick="readBook(' + s.book.id + ')">'
+      + '<span class="mark">📖</span><span class="n"></span>'
+      + '<span class="t">Read the book</span>'
+      + '<span class="w">' + w + '</span></div>';
+  }
+  let rows = '', n = 0;
+  (s.sections_detail || []).forEach(sec => {
+    if (sec.name) rows += '<div class="sechead"><b>' + srcEsc(sec.name) + '</b>'
+      + (sec.subtitle ? '<span>' + srcEsc(sec.subtitle) + '</span>' : '') + '</div>';
+    sec.items.forEach(it => { rows += shelfRow(it, ++n); });
+  });
+  return '<button class="back" onclick="closeShelf()">‹ Library</button>'
+    + '<div class="libhead"><h2>' + srcEsc(s.title) + '</h2><p>' + bits.join(' · ') + ' · ' + cards + '</p>'
+    + (go || s.next ? '<div class="bar">' + go + bin + '</div>' : '') + '</div>'
+    + book
+    + (rows || (book ? '' : '<div class="chead">This shelf has nothing in it.</div>'));
+}
+/* the shelf's own folder goes to the Bin, records only — the files stay put */
+async function binShelf(){
+  const key = LIB_SHELF;
+  if (!key || key.indexOf('dir:') !== 0) return;
+  const folder = key.slice(4);
+  if (!confirm('Bin every item on this shelf?\n\n' + folder
+    + '\n\nThey go to the Bin and can be restored. Nothing on the drive is deleted.')) return;
+  try{
+    const r = await fetch('/api/bin', {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({folder: folder})});
+    const d = await r.json();
+    if (!d.ok) throw new Error(d.error || 'refused');
+    toast(d.changed + ' item' + (d.changed === 1 ? '' : 's') + ' binned — the files are untouched');
+    closeShelf();
+    afterBin(d);
+  }catch(e){ toast('Could not bin that shelf: ' + e.message); }
+}
+function openItemFromShelf(id){
+  ITEM_FROM = LIB_SHELF ? {shelf: LIB_SHELF} : null;
+  openItem(id);
+}
+
+let LIB_SEQ = 0;                            /* a slow earlier read must not paint over a newer one */
+async function loadLibrary(){
+  const my = ++LIB_SEQ;
+  const grid = document.getElementById('libGrid');
+  if (!grid) return;
+  const view = document.getElementById('shelfView');
+  if (view && !view.classList.contains('hide')) closeShelf(false);
+  const inBin = libKind === 'bin';
+  const shelvesView = libKind === 'all' && !libQ;
+  try{
+    await posFlush();                     /* the last second of a video must reach the server first */
+    if (my !== LIB_SEQ) return;
+    if (shelvesView){
+      const d = await (await fetch('/api/shelves?profile=' + encodeURIComponent(TRUNK_PROFILE()))).json();
+      if (my !== LIB_SEQ) return;
+      LIB_HOME = d;
+      const bn = document.getElementById('binCount');
+      if (bn) bn.textContent = d.binned ? ' ' + d.binned : '';
+      const bar = document.getElementById('binBar');
+      if (bar) bar.classList.add('hide');
+      const total = d.shelves.reduce((a, s) => a + s.items, 0);
+      const part = d['continue'] || [];
+      document.getElementById('libSummary').textContent =
+        d.count + ' shelves · ' + total + ' items · '
+        + (part.length ? part.length + ' in progress' : 'nothing part-way through yet');
+      const cont = part.length
+        ? part.map(contRow).join('')
+        : '<div class="chead">Nothing part-way through. Open something and it waits here.</div>';
+      grid.innerHTML = '<div class="cont"><h3>Where you left off</h3>' + cont + '</div>'
+        + (d.shelves.map(shelfTile).join('')
+           || '<div class="tile" style="cursor:default"><div class="by">No shelves yet.</div></div>');
+      libLoaded();
+      return;
+    }
+    const kind = libKind === 'items' ? '' : libKind;
+    const d = await (await fetch('/api/items?' + (inBin ? 'bin=1' : 'kind=' + kind)
+      + '&q=' + encodeURIComponent(libQ) + '&limit=300&profile='
+      + encodeURIComponent(TRUNK_PROFILE()))).json();
+    if (my !== LIB_SEQ) return;
+    const bn = document.getElementById('binCount');
+    if (bn) bn.textContent = d.binned ? ' ' + d.binned : '';
+    const bar = document.getElementById('binBar');
+    if (bar) bar.classList.toggle('hide', !inBin);
+    if (inBin){
+      document.getElementById('libSummary').textContent =
+        (d.items.length ? d.items.length + ' item' + (d.items.length === 1 ? '' : 's') + ' in the bin'
+                        : 'The bin is empty')
+        + ' · hidden from the library and the cards, not deleted';
+      grid.innerHTML = d.items.map(it => libTile(it, true)).join('')
+        || '<div class="tile" style="cursor:default"><div class="by">Nothing in the bin.</div></div>';
+      libLoaded();
+      return;
+    }
+    const c = d.counts || {};
+    const pn = (k, one, many) => (c[k] || 0) + ' ' + ((c[k] || 0) === 1 ? one : many);
+    document.getElementById('libSummary').textContent =
+      d.items.length + ' of ' + d.total + ' items · ' + pn('video','video','videos') + ' · '
+      + pn('article','article','articles') + ' · ' + pn('pdf','PDF','PDFs')
+      + ((c.epub || 0) ? ' · ' + pn('epub','book','books') : '')
+      + ((c.audio || 0) ? ' · ' + pn('audio','audio file','audio files') : '');
+    grid.innerHTML = d.items.map(libTile).join('')
+      || '<div class="tile" style="cursor:default"><div class="by">Nothing matches that filter.</div></div>';
+    libLoaded();
+  }catch(e){
+    grid.innerHTML = '<div class="tile" style="cursor:default"><div class="by">Could not load the library.</div></div>';
+  }
+}
+document.querySelectorAll('#libFilters .fchip').forEach(b => b.onclick = () => {
+  libKind = b.dataset.kind;
+  document.querySelectorAll('#libFilters .fchip').forEach(x => x.classList.toggle('on', x === b));
+  loadLibrary();
+});
+/* ---------- the bin: hidden, restorable, and never a delete of the file ---------- */
+const BINFOLDER = {};
+function afterBin(d){
+  const bn = document.getElementById('binCount');
+  if (bn) bn.textContent = d.binned ? ' ' + d.binned : '';
+  loadLibrary();
+  const t = document.querySelector('.tab[data-tab="cards"]');
+  if (t && t.classList.contains('on')) loadCards();
+}
+async function binItem(id, restore){
+  try{
+    const r = await fetch('/api/bin', {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ids:[id], restore: !!restore})});
+    const d = await r.json();
+    if (!d.ok) throw new Error(d.error || 'refused');
+    toast(restore ? 'Back in the library' : 'Binned — the file is untouched');
+    afterBin(d);
+    if (!document.getElementById('srcDetail').classList.contains('hide')) showItem(id);
+  }catch(e){ toast('Could not do that: ' + e.message); }
+}
+async function binFolderOf(id){
+  const folder = BINFOLDER[id];
+  if (!folder) return;
+  if (!confirm('Bin every item in\n\n' + folder + '\n\nThey go to the Bin and can be restored. Nothing is deleted.') ) return;
+  try{
+    const r = await fetch('/api/bin', {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({folder: folder})});
+    const d = await r.json();
+    if (!d.ok) throw new Error(d.error || 'refused');
+    toast(d.changed + ' item' + (d.changed === 1 ? '' : 's') + ' binned — the files are untouched');
+    afterBin(d);
+    closeItem();
+  }catch(e){ toast('Could not bin that folder: ' + e.message); }
+}
+async function emptyBin(){
+  const n = (document.getElementById('binCount').textContent || '').trim();
+  if (!confirm('Empty the bin?\n\nTrunk deletes its own records for ' + (n || 'the binned') + ' item' + (n === '1' ? '' : 's')
+    + ' and any web copies it generated.\n\nThe original files on the drive are not touched.')) return;
+  try{
+    const r = await fetch('/api/bin/empty', {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'});
+    const d = await r.json();
+    if (!d.ok) throw new Error(d.error || 'refused');
+    toast('Emptied: ' + d.items + ' record' + (d.items === 1 ? '' : 's')
+      + (d.freed_mb ? ' · ' + d.freed_mb + ' MB of web copies freed' : ''));
+    afterBin({binned: 0});
+  }catch(e){ toast('Could not empty the bin: ' + e.message); }
+}
+
+let libTimer;
+document.getElementById('libQ').addEventListener('input', e => {
+  clearTimeout(libTimer);
+  libTimer = setTimeout(() => { libQ = e.target.value.trim(); loadLibrary(); }, 200);
+});
+
+
+/* ---------- profiles: only the ones in the database ---------- */
+const PARTICLES = {male:['ครับ','kráp','male'], female:['ค่ะ','kâ','female']};
+let people = [];
+function renderCrew(profiles, active){
+  const crew = document.getElementById('crew');
+  crew.innerHTML = profiles.map((p, i) =>
+    '<button class="person ' + (p.id === active ? 'on' : '') + '" data-p="' + p.id + '">'
+    + '<span class="ava ' + (['t','j','e'][i] || 't') + '">' + srcEsc(p.name.slice(0, 1))
+    + '</span> ' + srcEsc(p.name) + '</button>').join('');
+  crew.querySelectorAll('.person').forEach(b => b.onclick = () => {
+    applyProfile(b.dataset.p);
+    const p = profiles.find(x => x.id === b.dataset.p) || {name: b.dataset.p};
+    toast(p.is_kid ? p.name + ' sees only what Dad shared' : p.name);
+  });
+}
+function applyProfile(p){
+  try { localStorage.setItem('trunk.profile', p); } catch(e){}
+  document.querySelectorAll('.person').forEach(x => x.classList.toggle('on', x.dataset.p === p));
+  const me = people.find(x => x.id === p);
+  const part = me && PARTICLES[me.sex];
+  if (part){
+    document.getElementById('particleWord').textContent = part[0];
+    document.getElementById('particleMeta').textContent = part[1] + ' — every phrase you practise ends this way';
+    document.getElementById('particleSw').textContent = me.name + ' · ' + part[2];
+    const ps = document.getElementById('particleStar');
+    if (ps){
+      ps.dataset.k = 'phrase:' + part[0]; ps.dataset.kind = 'Phrase';
+      ps.dataset.title = part[0]; ps.dataset.ref = part[0];
+      ps.dataset.sub = part[1] + ' — the polite particle every phrase ends with';
+    }
+  }
+  favLoad(p);
+  loadQueue();
+}
+
+/* ---------- tabs ---------- */
+const TAB_KEYS = ['lib','cards','thai','src','fav'];
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
+  document.querySelectorAll('.tab').forEach(x => x.classList.remove('on'));
+  t.classList.add('on');
+  const key = t.dataset.tab;
+  TAB_KEYS.forEach(k => { const el = document.getElementById(k); if (el) el.classList.toggle('hide', k !== key); });
+  if (key !== 'thai') stopAudio();        // never leave a card talking in the background
+  if (key === 'thai' && view === 'dict') renderDict();
+  if (key === 'fav') renderFavs();
+  if (key === 'src') loadSources();
+  if (key === 'lib') loadLibrary();
+  if (key === 'cards') setCardView(cardView);
+  window.scrollTo({top:0, behavior:'smooth'});
+});
+
+/* ---------- card / dictionary: one page, two views ---------- */
+let view = localStorage.getItem('trunk.view') || 'card';
+function setView(v, noScroll){
+  view = v;
+  try { localStorage.setItem('trunk.view', v); } catch(e){}
+  document.querySelectorAll('#thai .viewsel button').forEach(b => b.classList.toggle('on', b.dataset.view === v));
+  const c = document.getElementById('viewCard'), d = document.getElementById('viewDict');
+  if (c) c.classList.toggle('hide', v !== 'card');
+  if (d) d.classList.toggle('hide', v !== 'dict');
+  if (v === 'dict'){ stopAudio(); renderDict(); }
+  else if (!current && DECK.length) setCard(0);
+  if (!noScroll) window.scrollTo({top:0, behavior:'smooth'});
+}
+
+/* ---------- state ----------
+   The review deck is the server's queue: words already due, then unseen words
+   up to today's new-word cap. Nothing is hardcoded and nothing cycles — when
+   the queue empties you are done for the day.                                */
+let DICT = [], DECK = [], QSTATS = {};
+let PREFS = {dir:'th2en', new_per_day:10, review_per_day:60, show_roman:1};
+const GRADES = [['Again','under a minute'],['Hard','6 min'],['Good','3 days'],['Easy','9 days']];
+const CATS = ['all','numbers','food','people','places','verbs','adjectives','time','everyday','colours','things'];
+let cardIdx = 0, revealed = false, current = null, dictCard = false, catFilter = 'all';
+let dir = localStorage.getItem('trunk.dir') || 'th2en';
+let AUDIO_ROW = null;                    // the single live Thai-audio row
+let FOLD_T = null;                       // timer that snaps the answer fold to auto
+
+/* ---------- audio: repeat with a gap, for shadowing ---------- */
+let AUDIO_SRC = 'audio/w001.wav';        // replaced by the first card's Thai clip
+const GAP_MS = 1200;
+let repeatN = Number(localStorage.getItem('trunk.repeat') ?? 3);
+if (![1,3,5,0].includes(repeatN)) repeatN = 3;          // 0 = loop forever
+let au = null, playing = false, played = 0, gapTimer = null, runCount = 3;
+
+function audioEl(){
+  if (!au || au.dataset.src !== AUDIO_SRC){
+    if (au) au.pause();
+    au = new Audio(AUDIO_SRC);
+    au.dataset.src = AUDIO_SRC;
+    au.preload = 'auto';
+    au.addEventListener('ended', onEnded);
+    au.addEventListener('error', () => { stopAudio(); toast('Audio failed to load'); });
+  }
+  return au;
+}
+function setRepeat(n){
+  repeatN = n;
+  try { localStorage.setItem('trunk.repeat', String(n)); } catch(e){}
+  document.querySelectorAll('.loop button').forEach(b => b.classList.toggle('on', Number(b.dataset.n) === n));
+  if (playing){ startAudio(); }                        // restart the run at the new count
+  else toast(n === 0 ? 'Loop — plays until you stop it' : `Repeats ${n}× with a ${GAP_MS/1000} s gap`);
+}
+function onEnded(){
+  if (!playing) return;                                // ignore a late event from a run we already restarted
+  played++;
+  if (runCount === 0 || played < runCount){
+    updateCount();
+    gapTimer = setTimeout(() => { if (playing) audioEl().play().catch(()=>{}); }, GAP_MS);
+  } else stopAudio();
+}
+function updateCount(){
+  const el = document.getElementById('playCount');
+  el.textContent = playing ? `${Math.min(played + 1, runCount || Infinity)}/${runCount || '∞'}` : '';
+}
+function startAudio(once){
+  runCount = (once === undefined) ? repeatN : once;    // reveal plays the answer once
+  clearTimeout(gapTimer);
+  const a = audioEl();
+  a.pause(); a.currentTime = 0;
+  played = 0; playing = true;
+  const b = document.getElementById('playBtn'), l = document.getElementById('playLbl');
+  if (b) b.classList.add('playing');
+  if (l) l.textContent = 'Stop';
+  a.play().then(updateCount).catch(() => { stopAudio(); toast('Tap again — the browser blocked autoplay'); });
+  updateCount();
+}
+function stopAudio(){
+  playing = false;
+  clearTimeout(gapTimer);
+  if (au){ au.pause(); au.currentTime = 0; }
+  const b = document.getElementById('playBtn');
+  if (b) b.classList.remove('playing');
+  const l = document.getElementById('playLbl');
+  if (l) l.textContent = 'Play';
+  const c = document.getElementById('playCount');
+  if (c) c.textContent = '';
+}
+function togglePlay(){ playing ? stopAudio() : startAudio(); }
+
+document.querySelectorAll('.loop button').forEach(b =>
+  b.classList.toggle('on', Number(b.dataset.n) === repeatN));
+document.querySelectorAll('.grade button').forEach(b => b.addEventListener('click', stopAudio));
+window.__A = {get repeat(){return repeatN}, get playing(){return playing}, get played(){return played}, el:()=>au, stop:stopAudio};
+
+/* ---------- favourites: one store for every kind of thing ---------- */
+// per profile: each list is its own, and a kid never sees a grown-up's stars
+let FAVS = [];
+let favKey = 'trunk.favs.tim';
+let favFilter = 'all';
+
+/* ---------- server API: SQLite is the source of truth ---------- */
+function activeProfile(){
+  const el = document.querySelector('.person.on');
+  return el ? el.dataset.p : 'tim';
+}
+function apiPost(path, body){
+  return fetch(path, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)})
+    .then(r => r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)));
+}
+function favLoad(p){
+  favKey = 'trunk.favs.' + p;
+  FAVS = [];
+  favFilter = 'all';
+  renderFavs(); syncStars();
+  fetch('/api/favourites?profile=' + encodeURIComponent(p))
+    .then(r => r.json())
+    .then(d => {
+      if (activeProfile() !== p) return;          // a later profile switch won
+      FAVS = d.favourites || [];
+      renderFavs(); syncStars();
+    })
+    .catch(() => toast('Favourites unavailable — server not reachable'));
+}
+function favSave(){
+  syncStars();
+  if (!document.getElementById('fav').classList.contains('hide')) renderFavs();
+}
+function isFav(k){ return !!k && FAVS.some(f => f.k === k); }
+function starHTML(o){
+  // self-handling: every star fires its own toggle and stops the click from
+  // reaching whatever it sits inside (a tile opens, a dictionary row opens a card)
+  return `<button class="star" data-k="${esc(o.k)}" data-kind="${esc(o.kind || '')}"
+    data-title="${esc(o.title || '')}" data-sub="${esc(o.sub || '')}" data-ref="${esc(o.ref || '')}"
+    onclick="event.stopPropagation();toggleFav(this.dataset)" title="Favourite this" aria-label="Favourite">☆</button>`;
+}
+function syncStars(){
+  document.querySelectorAll('.star').forEach(b => {
+    const on = isFav(b.dataset.k);
+    b.classList.toggle('on', on);
+    b.textContent = on ? '★' : '☆';
+    b.title = on ? 'Favourited — tap to remove' : 'Favourite this';
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  const n = document.getElementById('favN');
+  if (n) n.textContent = FAVS.length;
+}
+function toggleFav(o){
+  if (!o || !o.k) return;
+  const i = FAVS.findIndex(f => f.k === o.k);
+  let op = 'add';
+  if (i >= 0){
+    const [gone] = FAVS.splice(i, 1);
+    op = 'remove';
+    toast(`Removed from favourites — ${gone.title}`);
+  } else {
+    FAVS.unshift({k:o.k, kind:o.kind || 'Item', title:o.title || o.k,
+                  sub:o.sub || '', ref:o.ref || '', at:Date.now()});
+    toast(`★ Favourited — ${o.title}`);
+  }
+  favSave();
+  apiPost('/api/favourite', {profile: activeProfile(), op, k:o.k, kind:o.kind || 'Item',
+                             title:o.title || o.k, sub:o.sub || '', ref:o.ref || ''})
+    .then(d => { if (d && d.favourites){ FAVS = d.favourites; favSave(); } })
+    .catch(() => toast('★ not saved — server unreachable'));
+}
+function setFavFilter(k){ favFilter = k; renderFavs(); }
+function renderFavs(){
+  const kbox = document.getElementById('favKinds'), box = document.getElementById('favRows');
+  if (!kbox || !box) return;
+  const kinds = [];
+  FAVS.forEach(f => { if (!kinds.includes(f.kind)) kinds.push(f.kind); });
+  kbox.innerHTML = ['all', ...kinds].map(k => {
+    const n = k === 'all' ? FAVS.length : FAVS.filter(f => f.kind === k).length;
+    return `<button class="cat ${favFilter === k ? 'on' : ''}" onclick="setFavFilter('${k}')">${k === 'all' ? 'Everything' : esc(k)} <span style="opacity:.55">${n}</span></button>`;
+  }).join('');
+  const rows = FAVS.filter(f => favFilter === 'all' || f.kind === favFilter);
+  box.innerHTML = rows.length ? rows.map(f => `
+    <div class="frow" data-open="${esc(f.k)}">
+      <span class="type ${String(f.kind).toLowerCase()}">${esc(f.kind)}</span>
+      <div class="ft">
+        <b class="${f.kind === 'Word' || f.kind === 'Phrase' ? 'th thai-font' : ''}">${esc(f.title)}</b>
+        <small>${esc(f.sub || '')}</small>
+      </div>
+      <button class="star on" data-k="${esc(f.k)}" data-kind="${esc(f.kind)}" data-title="${esc(f.title)}"
+        data-sub="${esc(f.sub || '')}" data-ref="${esc(f.ref || '')}"
+        onclick="event.stopPropagation();toggleFav(this.dataset)">★</button>
+      <button class="open" data-open="${esc(f.k)}">Open</button>
+    </div>`).join('')
+    : `<div class="fempty"><b>Nothing starred yet</b>Tap the ☆ on any audiobook, video, PDF, EPUB, Thai word or phrase and it lands here — one list, whatever the source.</div>`;
+  syncStars();
+}
+function openFav(k){
+  const f = FAVS.find(x => x.k === k);
+  if (!f) return;
+  if (f.kind === 'Word' || f.kind === 'Phrase'){
+    // reveal the Thai page first, otherwise the card we open is on a hidden tab
+    document.querySelector('.tab[data-tab="thai"]').click();
+    if (f.kind === 'Word'){
+      const i = DICT.findIndex(w => w.th === (f.ref || f.title));
+      if (i >= 0){ openWord(i); return; }   // same gesture, so audio can autoplay
+      toast('That word is not in this deck yet');
+      return;
+    }
+    setView('card', true);
+    toast(`${f.title} — ${f.sub}`);
+    return;
+  }
+  document.querySelector('.tab[data-tab="lib"]').click();
+  toast(f.kind === 'Audiobook' || f.kind === 'YouTube'
+    ? `Resumes at your place — ${f.title}`
+    : `Opens ${f.title}`);
+}
+document.addEventListener('click', e => {
+  const row = e.target.closest('[data-open]');
+  if (row && document.getElementById('fav').contains(row)) openFav(row.dataset.open);
+});
+
+/* ---------- card flow ---------- */
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const glyphPx = th => th.length > 6 ? 34 : th.length > 4 ? 44 : th.length > 3 ? 58 : 84;
+
+function sideThai(c, withMeta){
+  // the picture rides with the answer, whichever language the answer is in
+  const roman = (PREFS.show_roman && c.roman) ? c.roman : '';
+  return `<div class="glyph thai-font" style="font-size:${glyphPx(c.th)}px">${c.th}</div>
+    ${roman && !withMeta ? `<div class="phon"><span class="roman">${esc(roman)}</span></div>` : ''}
+    ${withMeta && c.img ? `<img class="thumb ts" src="img/${c.img}" alt="${esc(c.en)}" loading="lazy">` : ''}
+    <div class="audiomount"></div>
+    ${withMeta ? `<div class="phon"><span class="ipa mono">${esc(c.ipa || '')}</span>${roman ? `<span class="roman">${esc(roman)}</span>` : ''}</div>` : ''}`;
+}
+function sideEn(c){
+  return `<div class="enface">
+      ${c.img ? `<img class="thumb" src="img/${c.img}" alt="${esc(c.en)}" loading="lazy">` : ''}
+      <div>
+        <div class="answerline">${esc(c.en)}</div>
+        <button class="say" onclick="sayEn()">🔊 say it in English</button>
+      </div>
+    </div>`;
+}
+function metaRow(c){
+  const chips = c.tones.map(t =>
+    `<span class="tchip ${t.name}"><b>${t.name}</b> ${t.th} · ${t.n}</span>`).join('');
+  return `<div class="tchips">${chips}${c.hint ? `<span class="tchip">${esc(c.hint)}</span>` : ''}</div>
+    <div class="prov">Tone and IPA from TLTK <span class="mono">${c.ipa}</span> · audio: Piper, offline</div>`;
+}
+function gradesHTML(){
+  return `<div class="grade">
+      <button class="g1" onclick="grade(0)">Again</button>
+      <button class="g2" onclick="grade(1)">Hard</button>
+      <button class="g3" onclick="grade(2)">Good</button>
+      <button class="g4" onclick="grade(3)">Easy</button>
+    </div>
+    <button class="nextbtn" onclick="nextCard()">Next card →</button>`;
+}
+
+function showCard(c){
+  stopAudio();
+  current = c;
+  revealed = false;
+  AUDIO_SRC = 'audio/' + c.wav;
+
+  // one live audio row, moved between faces. Cache the node: getElementById()
+  // cannot find it once it has been detached.
+  if (!AUDIO_ROW) AUDIO_ROW = document.getElementById('audioRow');
+  if (AUDIO_ROW) AUDIO_ROW.remove();
+
+  const cs = document.getElementById('cardStar');
+  if (cs){
+    cs.dataset.k = 'word:' + c.th;
+    cs.dataset.kind = 'Word';
+    cs.dataset.title = c.th;
+    cs.dataset.sub = `${c.en} · ${c.ipa}`;
+    cs.dataset.ref = c.th;
+    syncStars();
+  }
+
+  const front = document.getElementById('cardFront');
+  const back  = document.getElementById('cardBack');
+  const prompt = dir === 'th2en' ? 'What does it mean?' : 'How do you say this in Thai?';
+
+  if (dir === 'th2en'){
+    front.innerHTML = sideThai(c, false) +
+      `<div class="qfoot" id="qfoot"><div class="prompt">${prompt}</div><button class="reveal" onclick="reveal()">Show answer</button></div>`;
+    back.innerHTML  = sideEn(c) + metaRow(c) + gradesHTML();
+  } else {
+    front.innerHTML = sideEn(c) +
+      `<div class="qfoot" id="qfoot"><div class="prompt">${prompt}</div><button class="reveal" onclick="reveal()">Show answer</button></div>`;
+    back.innerHTML  = sideThai(c, true) + metaRow(c) + gradesHTML();
+  }
+
+  // one live audio element: move it into whichever face shows the Thai side
+  const mount = front.querySelector('.audiomount') || back.querySelector('.audiomount');
+  if (mount && AUDIO_ROW) mount.appendChild(AUDIO_ROW);
+
+  // a new card starts folded shut, with no animation from the previous one
+  const fold = document.getElementById('ansFold');
+  clearTimeout(FOLD_T);
+  fold.style.transition = 'none';
+  fold.style.height = '0px';
+  void fold.offsetHeight;                 // flush the shut height before transitions come back
+  fold.style.transition = '';
+  back.classList.remove('is-hidden');
+
+  front.classList.remove('is-hidden');
+  paintStatus();
+}
+
+/* The kicker line is the only place that reports the session, so it is painted
+   from one function: position in the queue, the streak, and today's new words. */
+function paintStatus(){
+  const el = document.getElementById('cardPos');
+  const bar = document.getElementById('qbar');
+  if (!el) return;
+  if (dictCard){
+    el.textContent = 'from the dictionary';
+    if (bar) bar.style.width = '100%';
+    return;
+  }
+  if (!current){                       // the queue is finished; a late review reply must not reopen it
+    el.textContent = 'queue clear';
+    if (bar) bar.style.width = '100%';
+    return;
+  }
+  const n = DECK.length || 1;
+  const bits = [`card ${Math.min(cardIdx + 1, DECK.length)} of ${DECK.length}`];
+  if (QSTATS.streak) bits.push(`${QSTATS.streak} day streak`);
+  if (QSTATS.new_today != null) bits.push(`${QSTATS.new_today} new today`);
+  el.textContent = bits.join(' · ');
+  if (bar) bar.style.width = ((cardIdx / n) * 100).toFixed(0) + '%';
+}
+
+function whenLabel(ts){
+  const s = ts - Math.floor(Date.now() / 1000);
+  if (s <= 0) return 'now';
+  if (s < 3600) return `in ${Math.max(1, Math.round(s / 60))} min`;
+  if (s < 86400) return `in ${Math.round(s / 3600)} h`;
+  return `in ${Math.round(s / 86400)} days`;
+}
+
+function showDone(){
+  stopAudio();
+  current = null; revealed = false; dictCard = false;
+  const fold = document.getElementById('ansFold');
+  if (fold){
+    fold.style.transition = 'none'; fold.style.height = '0px';
+    void fold.offsetHeight; fold.style.transition = '';
+  }
+  document.getElementById('cardBack').innerHTML = '';
+  if (AUDIO_ROW) AUDIO_ROW.remove();
+  const chips = [];
+  if (QSTATS.streak) chips.push(`<span class="tchip"><b>${QSTATS.streak}</b> day streak</span>`);
+  if (QSTATS.new_today != null) chips.push(`<span class="tchip"><b>${QSTATS.new_today}</b> new today</span>`);
+  if (QSTATS.accuracy_7d != null)
+    chips.push(`<span class="tchip"><b>${Math.round(QSTATS.accuracy_7d * 100)}%</b> good · 7 days</span>`);
+  if (QSTATS.new_available) chips.push(`<span class="tchip">${QSTATS.new_available} words left to learn</span>`);
+  const nxt = QSTATS.next_due ? ` Next word is back ${whenLabel(QSTATS.next_due)}.` : '';
+  document.getElementById('cardFront').innerHTML =
+    `<div class="donewrap">
+      <div class="answerline">Queue clear</div>
+      <div class="prompt">Nothing else is due for you right now.${esc(nxt)}</div>
+      <div class="tchips">${chips.join('')}</div>
+    </div>
+    <div class="qfoot"><div class="prompt">Come back when the next word is due, or browse the dictionary.</div>
+      <button class="reveal" onclick="setView('dict')">Open the dictionary</button></div>`;
+  const el = document.getElementById('cardPos');
+  if (el) el.textContent = 'queue clear';
+  const bar = document.getElementById('qbar');
+  if (bar) bar.style.width = '100%';
+}
+
+function setCard(i){
+  if (!DECK.length){ showDone(); return; }
+  dictCard = false;
+  cardIdx = Math.max(0, Math.min(i, DECK.length - 1));
+  showCard(DECK[cardIdx]);
+}
+function reveal(){
+  if (revealed) return;
+  revealed = true;
+
+  const fold  = document.getElementById('ansFold');
+  const inner = document.getElementById('cardBack');
+  const qf    = document.getElementById('qfoot');
+  if (qf) qf.remove();                    // the prompt and its button give way to the answer
+
+  // the question stays put; the answer opens underneath it and the card grows
+  inner.classList.remove('is-hidden');
+  clearTimeout(FOLD_T);
+  const gap = parseFloat(getComputedStyle(inner).marginTop) || 0;   // scrollHeight ignores the child's own margin
+  fold.style.height = (inner.offsetHeight + gap) + 'px';
+  FOLD_T = setTimeout(() => { fold.style.height = 'auto'; }, 320);   // let it reflow after the image loads
+
+  if (dir === 'en2th') startAudio(1);      // the word itself is the answer
+
+  // on a small screen the grades can land below the fold — bring them to the middle
+  setTimeout(() => {
+    const g = inner.querySelector('.grade') || inner.lastElementChild;
+    if (g && g.getBoundingClientRect().bottom > window.innerHeight) g.scrollIntoView({block:'center', behavior:'smooth'});
+  }, 340);
+}
+function nextCard(){
+  if (dictCard){ dictCard = false; setCard(cardIdx); return; }   // back into the queue where we left it
+  cardIdx++;
+  if (cardIdx >= DECK.length){ showDone(); return; }
+  setCard(cardIdx);
+}
+function grade(i){
+  if (!GRADES[i] || !current) return;
+  const [lab, iv] = GRADES[i];
+  const w = current;                       // the card on screen right now
+  const wasNew = w && w.state === 'new';   // counts today's new words once, even if "Again" repeats it
+  stopAudio();
+  toast(`${lab} — back in ${iv}`);
+  // "Again" comes round once more at the end of this session; the rest are done for now
+  if (i === 0 && !dictCard) DECK.push(w);
+  if (w) w.state = 'seen';
+  nextCard();
+  if (w && w.id){
+    apiPost('/api/review', {profile: activeProfile(), kind:'word', id: w.id, grade:i, dir})
+      .then(d => {
+        if (d && d.interval_s != null){
+          if (i > 0){
+            QSTATS.due = Math.max(0, (QSTATS.due || 0) - 1);
+            if (wasNew && QSTATS.new_today != null) QSTATS.new_today++;
+          }
+          QSTATS.next_due = d.next_due || QSTATS.next_due;
+          if (current) paintStatus(); else showDone();   // repaint the done panel with the settled numbers
+          toast(`${lab} — back in ${d.label} · ${d.seen_count} reviews · ${d.due_now} due`);
+        }
+      })
+      .catch(() => {
+        revAdd({profile: activeProfile(), kind:'word', id: w.id, grade:i, dir});
+        toast(`${lab} — kept on this device, sends when you are back online`);
+      });
+  }
+}
+function setDir(d){
+  dir = d;
+  try { localStorage.setItem('trunk.dir', d); } catch(e){}
+  document.querySelectorAll('.dirsel button').forEach(b => b.classList.toggle('on', b.dataset.dir === d));
+  apiPost('/api/prefs', {profile: activeProfile(), dir: d}).catch(() => {});   // follows the profile, not the device
+  if (current) showCard(current);
+  toast(d === 'th2en' ? 'Thai first — recall the meaning' : 'English first — recall the Thai');
+}
+function toggleRoman(){
+  PREFS.show_roman = PREFS.show_roman ? 0 : 1;
+  const t = document.getElementById('romanTgl');
+  if (t){
+    t.classList.toggle('on', !!PREFS.show_roman);
+    t.setAttribute('aria-pressed', PREFS.show_roman ? 'true' : 'false');
+  }
+  apiPost('/api/prefs', {profile: activeProfile(), show_roman: PREFS.show_roman}).catch(() => {});
+  if (current) showCard(current);
+  toast(PREFS.show_roman ? 'Romanisation on' : 'Romanisation off — IPA only');
+}
+
+/* ---------- the queue: due reviews first, then new words up to the daily cap ---------- */
+function loadQueue(){
+  const p = activeProfile();
+  return fetch('/api/deck?profile=' + encodeURIComponent(p))
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(d => {
+      if (activeProfile() !== p) return;              // profile switched while we were fetching
+      DECK = d.queue || [];
+      QSTATS = d.counts || {};
+      QSTATS.due = d.due;
+      if (d.prefs){
+        PREFS = d.prefs;
+        dir = d.prefs.dir || dir;
+        document.querySelectorAll('.dirsel button').forEach(b => b.classList.toggle('on', b.dataset.dir === dir));
+        const t = document.getElementById('romanTgl');
+        if (t){
+          t.classList.toggle('on', !!PREFS.show_roman);
+          t.setAttribute('aria-pressed', PREFS.show_roman ? 'true' : 'false');
+        }
+      }
+      cardIdx = 0; dictCard = false;
+      const tnTab = document.getElementById('thaiN');
+      if (tnTab) tnTab.textContent = DECK.length;
+      const tn = document.getElementById('thaiNew');
+      if (tn && QSTATS.new_today != null) tn.textContent = `${QSTATS.new_today} new today`;
+      const cap = document.getElementById('thaiCap');
+      if (cap) cap.textContent = `cap is ${PREFS.new_per_day} new a day · ${PREFS.review_per_day} reviews`;
+      const ver = document.getElementById('thaiVerified');
+      if (ver && QSTATS.verified != null) ver.textContent = `${QSTATS.verified} verified`;
+      const pend = document.getElementById('thaiPending');
+      if (pend && QSTATS.pending != null){
+        pend.style.display = QSTATS.pending ? '' : 'none';
+        pend.textContent = `${QSTATS.pending} need your ear`;
+        pend.onclick = openVerify;
+      }
+      if (DECK.length) setCard(0); else showDone();
+    })
+    .catch(() => {
+      const el = document.getElementById('cardPos');
+      if (el) el.textContent = 'offline — queue unavailable';
+    });
+}
+
+/* ---------- words the model drafted wait here until an ear confirms them ---------- */
+let VQ = [], VI = 0;
+
+function closeVerify(){
+  const m = document.getElementById('verModal');
+  if (m) m.remove();
+  loadQueue();
+}
+
+async function openVerify(){
+  try{
+    const r = await fetch('/api/words?pending=1');
+    const d = await r.json();
+    VQ = d.words || []; VI = 0;
+    if (!VQ.length) return toast('Nothing is waiting for a check');
+    renderVerify();
+  }catch(e){ toast('Could not load the list'); }
+}
+
+function renderVerify(){
+  let m = document.getElementById('verModal');
+  if (!m){
+    m = document.createElement('div');
+    m.id = 'verModal'; m.className = 'vermodal';
+    document.body.appendChild(m);
+  }
+  const w = VQ[VI];
+  if (!w){ m.remove(); toast('Every drafted word is settled'); loadQueue(); return; }
+  const cat = w.cat ? String(w.cat) : '';
+  m.innerHTML = '<div class="verbox" role="dialog" aria-label="Check a word">'
+    + '<div class="verhead"><span>' + (VI + 1) + ' of ' + VQ.length + ' to check</span>'
+    + '<button class="barbtn" onclick="closeVerify()">close</button></div>'
+    + '<div class="verth">' + srcEsc(w.th) + '</div>'
+    + '<div class="verrow">'
+    + (w.wav ? '<button class="barbtn" onclick="preview(\'audio/' + srcEsc(w.wav) + '\')">hear it</button>' : '')
+    + '<span class="vercat">' + srcEsc(cat) + '</span></div>'
+    + '<div class="verwhy">The Thai is spelled from the verified list; the meaning and tone are the model\'s guess. '
+    + 'Play it, read it, then keep it or fix it.</div>'
+    + '<label class="verlab">English<input id="verEn" value="' + srcEsc(w.en) + '"></label>'
+    + '<label class="verlab">IPA<input id="verIpa" value="' + srcEsc(w.ipa || '') + '"></label>'
+    + '<label class="verlab">Roman<input id="verRoman" value="' + srcEsc(w.roman || '') + '"></label>'
+    + '<div class="verbtns">'
+    + '<button class="barbtn" onclick="verAct(\'verify\')">Looks right</button>'
+    + '<button class="barbtn" onclick="verAct(\'fix\')">Save my fix</button>'
+    + '<button class="barbtn ghost" onclick="verAct(\'drop\')">Drop it</button>'
+    + '</div></div>';
+}
+
+async function verAct(action){
+  const w = VQ[VI];
+  if (!w) return;
+  const body = {action: action};
+  if (action !== 'drop'){
+    body.en = document.getElementById('verEn').value;
+    body.ipa = document.getElementById('verIpa').value;
+    body.roman = document.getElementById('verRoman').value;
+    if (!body.en.trim()) return toast('A word needs an English meaning');
+  }
+  const btns = document.querySelectorAll('.verbtns button');
+  btns.forEach(b => b.disabled = true);
+  try{
+    const r = await fetch('/api/words/' + w.id, {method:'POST',
+      headers:{'content-type':'application/json'}, body: JSON.stringify(body)});
+    const d = await r.json();
+    if (!d.ok) throw new Error(d.error || 'server said no');
+    QSTATS.pending = d.pending;
+    const chip = document.getElementById('thaiPending');
+    if (chip){
+      chip.textContent = d.pending + ' need your ear';
+      chip.style.display = d.pending ? '' : 'none';
+    }
+    VI++;
+    renderVerify();
+  }catch(e){
+    btns.forEach(b => b.disabled = false);
+    toast('Could not save: ' + e.message);
+  }
+}
+
+/* ---------- English voice ---------- */
+let enAu = null;
+function sayEn(){
+  if (!current || !current.enwav) return;
+  stopAudio();
+  const src = 'audio/' + current.enwav;
+  if (!enAu || enAu.dataset.src !== src){
+    enAu = new Audio(src); enAu.dataset.src = src; enAu.preload = 'auto';
+  }
+  enAu.currentTime = 0;
+  enAu.play().catch(() => toast('Audio blocked — tap again'));
+}
+
+/* ---------- dictionary ---------- */
+function preview(src){
+  stopAudio();
+  new Audio(src).play().catch(() => toast('Audio blocked — tap again'));
+}
+function renderCats(){
+  const el = document.getElementById('cats');
+  el.innerHTML = CATS.map(c => {
+    const n = c === 'all' ? DICT.length : DICT.filter(x => x.cat === c).length;
+    if (c !== 'all' && !n) return '';
+    return `<button class="cat ${c === catFilter ? 'on' : ''}" onclick="setCat('${c}')">${c} <span style="opacity:.55">${n}</span></button>`;
+  }).join('');
+}
+function setCat(c){ catFilter = c; renderCats(); renderDict(); }
+function clearSearch(){ document.getElementById('dq').value = ''; renderDict(); }
+function renderDict(){
+  const box = document.getElementById('drows');
+  if (!box) return;
+  if (!DICT.length) return;
+  const raw = document.getElementById('dq').value.trim();
+  const q = raw.toLowerCase();
+  const rows = DICT.filter(r =>
+    (catFilter === 'all' || r.cat === catFilter) &&
+    (!q || r.th.includes(raw) ||
+             r.en.toLowerCase().includes(q) ||
+             (r.ipa || '').toLowerCase().includes(q) ||
+             (r.roman || '').toLowerCase().includes(q)));
+  document.getElementById('dcount').textContent =
+    `${rows.length} of ${DICT.length} words` + (q ? ` matching “${raw}”` : ` · ${catFilter === 'all' ? 'all categories' : catFilter}`);
+  box.innerHTML = rows.length ? rows.map(r => {
+    const i = DICT.indexOf(r);
+    return `<div class="drow" onclick="openWord(${i})" title="Open the card">
+      ${r.img ? `<img class="thumb sm" src="img/${r.img}" alt="" loading="lazy">` : `<span class="thumb sm" style="display:inline-block;opacity:.25"></span>`}
+      <span class="dth thai-font">${r.th}</span>
+      <span class="den">${esc(r.en)}</span>
+      <span class="dipa mono" title="${esc(r.ipa || '')}">${esc(r.roman || r.ipa || '')}</span>
+      <span class="dtone">${r.tones.map(t => `<span class="tchip ${t.name}" style="padding:1px 7px">${t.name}</span>`).join('')}</span>
+      <span class="dbtns" onclick="event.stopPropagation()">
+        <button onclick="preview('audio/${r.wav}')" title="Thai audio">ไทย</button>
+        <button onclick="preview('audio/${r.enwav}')" title="English audio">EN</button>
+        ${starHTML({k:'word:'+r.th, kind:'Word', title:r.th, sub:`${r.en} · ${r.ipa}`, ref:r.th})}
+      </span>
+    </div>`;
+  }).join('') : `<div class="dempty">Nothing matches “${esc(q)}”.</div>`;
+  syncStars();
+}
+function openWord(i){
+  const c = DICT[i];
+  if (!c) return;
+  dictCard = true;
+  setView('card', true);
+  showCard(c);                       // the card, in place — no tab switch
+  startAudio(1);                     // same gesture as the tap, so playback is allowed
+  toast(`${c.th} — ${c.en}`);
+}
+function studyWord(i){ openWord(i); }   // kept: older markup used this name
+function loadDict(){
+  fetch('/api/words')
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(data => {
+      const rows = data.words || [];
+      DICT = rows;
+      renderCats(); renderDict();
+      const n = document.querySelector('.viewsel button[data-view="dict"] span');
+      if (n) n.textContent = DICT.length;
+      setView(view, true);            // honour the view you left it on
+      document.querySelectorAll('.dirsel button').forEach(b => b.classList.toggle('on', b.dataset.dir === dir));
+    })
+    .catch(() => {
+      document.getElementById('dcount').textContent =
+        'Could not load words from the Trunk server — is app.py running on port 8790?';
+    });
+}
+
+document.addEventListener('keydown', e => {
+  if (document.getElementById('thai').classList.contains('hide')) return;
+  if (view !== 'card') return;                                   // dictionary view: arrows/space are free
+  if (e.target.tagName === 'INPUT') return;
+  if (e.key === ' ' || e.key === 'Enter'){
+    e.preventDefault();
+    revealed ? grade(2) : reveal();
+  } else if (e.key === 'ArrowRight'){
+    e.preventDefault(); nextCard();
+  } else if (['1','2','3','4'].includes(e.key) && revealed){
+    e.preventDefault(); grade(Number(e.key) - 1);
+  }
+});
+
+/* ---------- toast ---------- */
+let tt;
+function toast(m, undo){
+  const t = document.getElementById('toast');
+  t.innerHTML = '';
+  const sp = document.createElement('span'); sp.textContent = m; t.appendChild(sp);
+  if (undo){
+    const b = document.createElement('button');
+    b.className = 'toastundo'; b.textContent = undo.label;
+    b.onclick = () => { t.classList.remove('show'); clearTimeout(tt); undo.fn(); };
+    t.appendChild(b);
+  }
+  t.classList.toggle('hasundo', !!undo);
+  t.classList.add('show');
+  clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), undo ? 5200 : 2400);
+}
+async function boot(){
+  try{
+    const prof = localStorage.getItem('trunk.profile') || 'tim';
+    const d = await (await fetch('/api/bootstrap?profile=' + encodeURIComponent(prof))).json();
+    people = d.profiles || [];
+    renderCrew(people, d.profile || 'tim');
+    applyProfile(d.profile || 'tim');
+  }catch(e){
+    // offline: keep whoever this device was last used by, never silently switch
+    applyProfile(localStorage.getItem('trunk.profile') || 'tim');
+  }
+  loadLibrary();
+  loadSources();                    /* so the Sources badge is real before you visit */
+  fetch('/api/cards?limit=1').then(r => r.json())
+    .then(d => cardCounts(d.by_status || {})).catch(() => {});
+}
+boot().then(() => { flushPos(); flushRev(); routeHash(); });   /* deep links wait for the profile; held positions go up */
+renderFavs();
+syncStars();
+loadDict();
+
+
+/* ---------- nudges: one push a day, from this box, never through a third party ---------- */
+function u8FromB64u(text){
+  const s = String(text).replace(/-/g, '+').replace(/_/g, '/');
+  const raw = atob(s + '='.repeat((4 - s.length % 4) % 4));
+  return Uint8Array.from(raw, c => c.charCodeAt(0));
+}
+function nudgeChipSet(){
+  const chip = document.getElementById('nudgeChip');
+  if (!chip) return;
+  if (!window.isSecureContext || !('PushManager' in window)){
+    chip.textContent = '🔔 https needed';
+    chip.title = 'Push needs the HTTPS origin: sudo tailscale serve --bg --https=10000 http://127.0.0.1:8790';
+    chip.classList.add('warn');
+    return;
+  }
+  if (Notification.permission === 'denied'){
+    chip.textContent = '🔔 blocked';
+    chip.title = 'Notifications are blocked for this site in browser settings';
+    chip.classList.add('warn');
+    return;
+  }
+  navigator.serviceWorker.ready.then(reg => reg.pushManager.getSubscription()).then(sub => {
+    chip.textContent = sub ? '🔔 on' : '🔔 nudges';
+    chip.title = sub ? 'A nudge arrives at most once a day. Tap to send a test or turn it off.'
+                     : 'Tell me once a day when words are waiting';
+    chip.classList.toggle('warn', false);
+  }).catch(() => {});
+}
+async function nudgeToggle(){
+  const chip = document.getElementById('nudgeChip');
+  if (!window.isSecureContext || !('PushManager' in window)){
+    alert('Push needs a secure address (https).\n\n'
+        + 'Serve this app over HTTPS — a reverse proxy, a VPN with TLS, or a tunnel —\n'
+        + 'then open it at that https address and try again.');
+    return;
+  }
+  const reg = await navigator.serviceWorker.ready;
+  const sub = await reg.pushManager.getSubscription();
+  const prof = localStorage.getItem('trunk.profile') || 'tim';
+  if (sub){
+    const what = prompt('Nudges are on. Type "test" to send one now, "off" to stop them.', 'test');
+    if (what === 'test'){
+      const r = await (await fetch('/api/push/test', {method:'POST',
+        headers:{'Content-Type':'application/json'}, body:JSON.stringify({profile:prof})})).json();
+      alert(r.sent ? 'Sent to ' + r.sent + ' device' + (r.sent === 1 ? '' : 's') + '.'
+                   : 'Nothing was sent: ' + JSON.stringify(r.results || r.reason || r));
+    } else if (what === 'off'){
+      await fetch('/api/push/unsubscribe', {method:'POST',
+        headers:{'Content-Type':'application/json'}, body:JSON.stringify({endpoint: sub.endpoint})});
+      await sub.unsubscribe();
+      nudgeChipSet();
+    }
+    return;
+  }
+  const perm = await Notification.requestPermission();
+  if (perm !== 'granted'){ nudgeChipSet(); return; }
+  const key = (await (await fetch('/api/push/key')).json()).public;
+  const created = await reg.pushManager.subscribe(
+    {userVisibleOnly: true, applicationServerKey: u8FromB64u(key)});
+  const r = await (await fetch('/api/push/subscribe', {method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({profile: prof, subscription: created.toJSON()})})).json();
+  if (!r.ok){ alert('The server could not store the subscription: ' + JSON.stringify(r)); return; }
+  nudgeChipSet();
+  const test = confirm('Nudges on for ' + prof + ' on ' + r.devices + ' device'
+                     + (r.devices === 1 ? '' : 's') + '. Send a test now?');
+  if (test){
+    const t = await (await fetch('/api/push/test', {method:'POST',
+      headers:{'Content-Type':'application/json'}, body:JSON.stringify({profile:prof})})).json();
+    if (!t.sent) alert('Test failed: ' + JSON.stringify(t.results || t.reason || t));
+  }
+}
+const nudgeEl = document.getElementById('nudgeChip');
+if (nudgeEl){ nudgeEl.addEventListener('click', nudgeToggle); nudgeChipSet(); }
+
+/* ---------- the card feed: one stream, not a pile ----------
+   The model has already judged every card (tools/score_cards.py). This is only about which
+   of the good ones comes next: what you played, saved or hid decides it. Nothing here asks
+   a question. Saving, hiding and regenerating are moves you may make, never steps you owe. */
+let cardView = 'feed';
+let feedItems = [], feedLoaded = false, feedBusy = false, feedMore = false;
+let cardQuery = '', cardQTimer = null;
+
+function setCardView(v, opts){
+  cardView = v;
+  document.querySelectorAll('#cards .viewsel button').forEach(b => b.classList.toggle('on', b.dataset.cv === v));
+  ['feed', 'saved', 'search'].forEach(k => {
+    const el = document.getElementById(k + 'Pane'); if (el) el.classList.toggle('hide', k !== v);
+  });
+  if (v === 'feed' && (!feedLoaded || (opts && opts.reload))) loadFeed(true);
+  if (v === 'saved') loadSaved();
+  if (v === 'search' && (cardQuery || '').trim()) loadCards();
+}
+
+/* Keep showItem's back-routing in one place: a card's source line opens the quoted passage. */
+function openCardItem(id, cardId){              // showItem lives in the Sources tab
+  document.querySelector('.tab[data-tab="src"]').click();
+  // The anchor stays in the address bar, so a reload comes back to the passage.
+  try{ history.replaceState(null, '', '#item=' + id + (cardId ? '&card=' + cardId : '')); }catch(e){}
+  showItem(id, cardId);
+}
+
+function onCardQ(v){
+  clearTimeout(cardQTimer);
+  cardQTimer = setTimeout(() => { cardQuery = (v || '').trim(); loadCards(); }, 220);
+}
+
+function chipCls(t){
+  return t === 'Just heard' ? 'recap' : t === 'Due again' ? 'due'
+       : t === 'Like ones you saved' ? 'alike' : t === 'Your shelf' ? 'shelf' : 'new';
+}
+
+function feedCardHtml(c){
+  const btn = (label, mark, cls, title) =>
+    '<button class="kbtn ' + cls + '" title="' + title + '" onclick="feedMark(' + c.id + ',\'' + mark + '\',this)">'
+    + label + '</button>';
+  return '<div class="kcard feedcard" data-cid="' + c.id + '">'
+    + '<div class="khead">'
+    +   '<span class="kchip ' + chipCls(c.reason_chip) + '">' + srcEsc(c.reason_chip || 'Something new') + '</span>'
+    +   (c.kind ? '<span class="kk ' + srcEsc(c.kind) + '">' + srcEsc(c.kind) + '</span>' : '')
+    +   (c.score != null ? '<span class="kscore" title="' + srcEsc(c.score_reason || '') + '">'
+          + c.score + '/10</span>' : '')
+    + '</div>'
+    + '<h4>' + srcEsc(c.claim) + '</h4>'
+    + (c.why ? '<p class="kwhy">' + srcEsc(c.why) + '</p>' : '')
+    + (c.how ? '<p class="khow"><b>Do this:</b> ' + srcEsc(c.how) + '</p>' : '')
+    + (c.quote ? '<blockquote>\u201c' + srcEsc(c.quote) + '\u201d</blockquote>' : '')
+    + '<div class="kfoot">'
+    +   btn(c.saved ? '\u2665 Saved' : '\u2661 Save', c.saved ? 'unsave' : 'save',
+            'keep' + (c.saved ? ' on' : ''), c.saved ? 'Take it off the saved list' : 'Keep for later')
+    +   btn('\u21bb Regenerate', 'regen', 'undo', 'Write a different card from the same passage')
+    +   btn('\u2715 Not for me', 'hide', 'drop', 'Never show this one again')
+    +   '<a class="ksrc" href="#item=' + c.item_id + '" onclick="feedOpened(' + c.id + ');openCardItem(' + c.item_id + ',' + c.id + ');return false">'
+    +      srcEsc(c.item_title || 'source') + (c.locator ? ' \u00b7 ' + srcEsc(c.locator) : '') + ' \u2197</a>'
+    + '</div></div>';
+}
+
+/* ---- what was actually on screen: dwell, not pageviews ---- */
+const seenReport = new Map();
+let seenTimer = null;
+function queueSeen(id, dwell, opened){
+  const prev = seenReport.get(id) || {dwell_ms: 0, opened: 0};
+  const dw = Math.max(prev.dwell_ms || 0, Math.round(dwell || 0));
+  const op = (prev.opened || opened) ? 1 : 0;
+  if (dw < 1500 && !op) return;
+  seenReport.set(id, {dwell_ms: dw, opened: op});
+  clearTimeout(seenTimer);
+  seenTimer = setTimeout(flushSeen, 2500);
+}
+function feedOpened(id){ queueSeen(id, 0, 1); flushSeen(); }
+async function flushSeen(){
+  if (!seenReport.size) return;
+  const cards = [...seenReport].map(([id, v]) => ({id, dwell_ms: v.dwell_ms, opened: v.opened}));
+  seenReport.clear();
+  try{
+    await fetch('/api/cards/seen', {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({profile: TRUNK_PROFILE(), cards})});
+  }catch(e){ /* it will come round again */ }
+}
+const dwellObs = ('IntersectionObserver' in window) ? new IntersectionObserver(es => {
+  es.forEach(en => {
+    const el = en.target, id = Number(el.dataset.cid); if (!id) return;
+    if (en.isIntersecting){
+      if (el._t0) return;
+      el._t0 = Date.now();
+      el._t1 = setTimeout(() => queueSeen(id, Date.now() - el._t0), 9000);
+    } else if (el._t0){
+      clearTimeout(el._t1);
+      const dwell = Date.now() - el._t0; el._t0 = 0;
+      queueSeen(id, dwell);
+    }
+  });
+}, {threshold: 0.55}) : null;
+function observeCard(el){ if (dwellObs && el) dwellObs.observe(el); }
+document.addEventListener('visibilitychange', () => { if (document.hidden) flushSeen(); });
+window.addEventListener('pagehide', flushSeen);
+
+/* ---- the feed ---- */
+async function loadFeed(reset){
+  if (feedBusy) return;
+  feedBusy = true;
+  const box = document.getElementById('feedList'), line = document.getElementById('feedLine');
+  if (reset){
+    feedItems = []; feedLoaded = false; box.innerHTML = '';
+    line.textContent = 'Reading your shelves…';
+    document.getElementById('feedEnd').classList.add('hide');
+    document.getElementById('feedMoreBar').classList.add('hide');
+  }
+  try{
+    const skip = feedItems.slice(-150).map(c => c.id).join(',');
+    const d = await (await fetch('/api/feed?profile=' + encodeURIComponent(TRUNK_PROFILE())
+      + '&limit=20&exclude=' + skip)).json();
+    const have = new Set(feedItems.map(c => c.id));
+    const fresh = (d.cards || []).filter(c => !have.has(c.id));
+    feedItems = feedItems.concat(fresh);
+    feedMore = !!d.more;
+    const hid = document.getElementById('hiddenN'); if (hid) hid.textContent = d.hidden || 0;
+    if (fresh.length){
+      box.insertAdjacentHTML('beforeend', fresh.map(feedCardHtml).join(''));
+      box.querySelectorAll('.feedcard').forEach(observeCard);   // every card must watch, not just the first page
+    }
+    if (!feedItems.length){
+      box.innerHTML = '<p class="feedend">Nothing to show yet. Listen to something, or capture a quote.</p>';
+      line.textContent = '';
+    } else {
+      line.textContent = feedItems.length + ' card' + (feedItems.length === 1 ? '' : 's')
+        + ' below, strongest first' + (feedMore ? '' : ' \u00b7 that is the lot');
+    }
+    feedLoaded = true;
+    document.getElementById('feedMoreBar').classList.toggle('hide', !feedMore);
+    document.getElementById('feedEnd').classList.toggle('hide', feedMore || !feedItems.length);
+    feedBadge();
+  }catch(e){
+    line.textContent = 'Could not load the feed: ' + e.message;
+  }finally{ feedBusy = false; }
+}
+
+/* The tab count is the only thing you owe: saved cards that have come due. */
+async function feedBadge(){
+  try{
+    const d = await (await fetch('/api/feed?profile=' + encodeURIComponent(TRUNK_PROFILE())
+      + '&saved=1&limit=80')).json();
+    const due = (d.cards || []).filter(c => c.due).length;
+    const el = document.getElementById('cardN');
+    if (el){ el.textContent = due ? due : ''; el.style.display = due ? '' : 'none'; }
+  }catch(e){}
+}
+
+function cardsLeft(n){
+  if (!n) return;
+  document.getElementById('feedLine').textContent = n + ' card' + (n === 1 ? '' : 's')
+    + ' below, strongest first';
+}
+
+function findCard(id){ return feedItems.find(c => c.id === id) || null; }
+function cardEl(id){ return document.querySelector('.kcard[data-cid="' + id + '"]'); }
+
+async function feedMark(id, what, btn){
+  const card = findCard(id);
+  if (what === 'regen') return regenCard(id, btn, card);
+  if (what === 'hide'){
+    const idx = feedItems.findIndex(c => c.id === id);
+    dropCard(id);
+    try{
+      const r = await fetch('/api/cards/' + id + '/mark', {method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({profile: TRUNK_PROFILE(), mark: 'hide'})});
+      const d = await r.json(); if (!d.ok) throw new Error(d.error || 'refused');
+      toast('Not for me', {label: 'Undo', fn: () => undoHide(id, card, idx)});
+    }catch(e){
+      if (card) feedItems.splice(Math.max(0, Math.min(idx, feedItems.length)), 0, card);
+      renderFeed(); bumpHidden(-1);
+      toast('Could not hide that: ' + e.message);
+    }
+    return;
+  }
+  if (btn) btn.disabled = true;
+  try{
+    const r = await fetch('/api/cards/' + id + '/mark', {method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({profile: TRUNK_PROFILE(), mark: what})});
+    const d = await r.json(); if (!d.ok) throw new Error(d.error || 'refused');
+    if (card){
+      card.saved = !!d.saved; card.due = false;
+      if (d.saved) card.reason_chip = 'Saved';
+      const el = cardEl(id);
+      if (el){ el.outerHTML = feedCardHtml(card); observeCard(cardEl(id)); }
+    }
+    toast(d.saved ? 'Saved \u2014 it comes back in a day, then a week, then a month'
+                  : 'Taken off the saved list');
+    feedBadge();
+  }catch(e){ toast('Could not save that: ' + e.message); if (btn) btn.disabled = false; }
+}
+
+function bumpHidden(n){
+  const hid = document.getElementById('hiddenN');
+  if (hid) hid.textContent = Math.max(0, (Number(hid.textContent) || 0) + n);
+}
+function renderFeed(){
+  const box = document.getElementById('feedList');
+  box.innerHTML = feedItems.map(feedCardHtml).join('');
+  box.querySelectorAll('.feedcard').forEach(observeCard);
+}
+async function undoHide(id, card, idx){
+  try{
+    const r = await fetch('/api/cards/' + id + '/mark', {method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({profile: TRUNK_PROFILE(), mark: 'unhide'})});
+    const d = await r.json(); if (!d.ok) throw new Error(d.error || 'refused');
+    if (card) feedItems.splice(Math.max(0, Math.min(idx, feedItems.length)), 0, card);
+    renderFeed(); bumpHidden(-1); cardsLeft(feedItems.length);
+    toast('Back in the feed');
+  }catch(e){ toast('Could not undo that: ' + e.message); }
+}
+function dropCard(id){
+  const idx = feedItems.findIndex(c => c.id === id);
+  if (idx >= 0) feedItems.splice(idx, 1);
+  const el = cardEl(id);
+  if (el){
+    el.style.transition = 'opacity .18s, transform .18s';
+    el.style.opacity = '0'; el.style.transform = 'translateY(-4px)';
+    setTimeout(() => el.remove(), 190);
+  }
+  bumpHidden(1);
+  setTimeout(() => cardsLeft(feedItems.length), 200);
+}
+
+/* The slowest control in the app, on purpose: it re-reads the passage. */
+async function regenCard(id, btn, card){
+  if (btn){ btn.disabled = true; btn.textContent = '\u2026 reading'; }
+  try{
+    const r = await fetch('/api/cards/' + id + '/regen', {method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({profile: TRUNK_PROFILE()})});
+    const d = await r.json();
+    if (!d.ok){ toast(d.error || 'Could not write another card'); if (btn){ btn.disabled = false; btn.textContent = '\u21bb Regenerate'; }
+      noteCard(id, d.error || 'could not find a better quote in this passage'); return; }
+    const fresh = Object.assign({}, card, d);
+    const idx = feedItems.findIndex(c => c.id === id);
+    if (idx >= 0) feedItems[idx] = fresh;
+    const el = cardEl(id);
+    if (el){ el.outerHTML = feedCardHtml(fresh); observeCard(cardEl(id)); }
+    toast('A different card from the same passage');
+  }catch(e){
+    toast('Could not write another card: ' + e.message);
+    if (btn){ btn.disabled = false; btn.textContent = '\u21bb Regenerate'; }
+  }
+}
+
+function noteCard(id, msg){
+  const el = cardEl(id); if (!el) return;
+  let n = el.querySelector('.knote');
+  if (!n){ n = document.createElement('p'); n.className = 'knote'; el.appendChild(n); }
+  n.textContent = msg;
+  setTimeout(() => { if (n.parentNode) n.remove(); }, 6000);
+}
+
+/* ---- saved ---- */
+async function loadSaved(){
+  const box = document.getElementById('savedList'), line = document.getElementById('savedLine');
+  try{
+    const d = await (await fetch('/api/feed?profile=' + encodeURIComponent(TRUNK_PROFILE())
+      + '&saved=1&limit=80')).json();
+    const cards = d.cards || [];
+    const due = cards.filter(c => c.due).length;
+    line.textContent = cards.length ? cards.length + ' saved'
+      + (due ? ' \u00b7 ' + due + ' due again' : ' \u00b7 none due yet') : 'Nothing saved yet.';
+    box.innerHTML = cards.length ? cards.map(c => feedCardHtml(
+      Object.assign({}, c, {reason_chip: c.due ? 'Due again' : 'Saved'}))).join('')
+      : '<p class="feedend">Tap \u2661 Save on anything worth keeping and it lands here.</p>';
+    box.querySelectorAll('.feedcard').forEach(observeCard);
+  }catch(e){ line.textContent = 'Could not load saved cards: ' + e.message; }
+}
+
+/* ---- search: the archive, unchanged underneath ---- */
+async function loadCards(){
+  const box = document.getElementById('cardList'), sum = document.getElementById('cardSummary');
+  const q = (cardQuery || '').trim();
+  if (!q){
+    sum.textContent = 'Search the whole card library by claim, quote or source.';
+    box.innerHTML = ''; return;
+  }
+  sum.textContent = 'Searching…';
+  try{
+    const d = await (await fetch('/api/cards?kind=all&status=all&limit=60&q='
+      + encodeURIComponent(q) + '&profile=' + encodeURIComponent(TRUNK_PROFILE()))).json();
+    const cards = d.cards || [];
+    sum.textContent = cards.length + ' result' + (cards.length === 1 ? '' : 's') + ' for \u201c' + q + '\u201d';
+    box.innerHTML = cards.length ? cards.map(searchCardHtml).join('')
+      : '<p class="feedend">Nothing matches that yet.</p>';
+  }catch(e){ sum.textContent = 'Search failed: ' + e.message; }
+}
+
+function searchCardHtml(c){
+  return '<div class="kcard">'
+    + '<div class="khead">'
+    +   (c.kind ? '<span class="kk ' + srcEsc(c.kind) + '">' + srcEsc(c.kind) + '</span>' : '')
+    +   (c.score != null ? '<span class="kscore" title="' + srcEsc(c.score_reason || '') + '">' + c.score + '/10</span>' : '')
+    + '</div>'
+    + '<h4>' + srcEsc(c.claim) + '</h4>'
+    + (c.why ? '<p class="kwhy">' + srcEsc(c.why) + '</p>' : '')
+    + (c.how ? '<p class="khow"><b>Do this:</b> ' + srcEsc(c.how) + '</p>' : '')
+    + (c.quote ? '<blockquote>\u201c' + srcEsc(c.quote) + '\u201d</blockquote>' : '')
+    + '<div class="kfoot">'
+    +   '<button class="kbtn keep" onclick="feedMark(' + c.id + ',\'save\',this)">\u2661 Save</button>'
+    +   (c.status === 'rejected' ? '<span class="kstat">rejected \u2014 ask why in the source view</span>' : '')
+    +   '<a class="ksrc" href="#item=' + c.item_id + '" onclick="feedOpened(' + c.id + ');openCardItem(' + c.item_id + ',' + c.id + ');return false">'
+    +      srcEsc(c.item_title || 'source') + ' \u2197</a>'
+    + '</div></div>';
+}
+
+/* Scrolling to the end pulls the next twenty; the More button stays for keyboards and for
+   anyone who would rather not have the page grow under them. */
+(function(){
+  const sentinel = document.getElementById('feedMoreBar');
+  if (!sentinel) return;
+  const maybe = () => {
+    const r = sentinel.getBoundingClientRect();
+    if (feedMore && !feedBusy && r.top < innerHeight + 400) loadFeed(false);
+  };
+  if ('IntersectionObserver' in window){
+    new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) maybe(); },
+      {rootMargin: '400px'}).observe(sentinel);
+  }
+  /* A scroll listener as well: an observer does not fire in every situation (a hidden
+     tab, a headless browser), and a page that will not grow looks broken. */
+  let t = null;
+  addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(maybe, 120); }, {passive: true});
+})();
+
+/* ---- what is not being shown ---- */
+function hiddenLine(total, mine){
+  if (!total) return 'Nothing is being held back.';
+  return total + (total === 1 ? ' card' : ' cards') + ' not in the feed \u00b7 '
+    + mine + ' hidden by you \u00b7 ' + (total - mine) + ' the model judged not worth your time';
+}
+async function showHidden(){
+  const pane = document.getElementById('hiddenPane');
+  pane.classList.toggle('hide');
+  if (pane.classList.contains('hide')) return;
+  const box = document.getElementById('hiddenList'), line = document.getElementById('hiddenLine');
+  line.textContent = 'Loading…';
+  try{
+    const d = await (await fetch('/api/cards/hidden?profile=' + encodeURIComponent(TRUNK_PROFILE()))).json();
+    const cards = d.cards || [];
+    line.textContent = hiddenLine(cards.length, cards.filter(c => c.hidden_by === 'you').length);
+    box.innerHTML = cards.map(c =>
+      '<div class="kcard hcard">'
+      + '<div class="khead">'
+      +   '<span class="kchip ' + (c.hidden_by === 'you' ? 'new' : 'ai') + '">'
+      +      (c.hidden_by === 'you' ? 'You hid this' : c.dup_of ? 'Duplicate' : 'Scored ' + (c.score == null ? '?' : c.score))
+      +   '</span>'
+      + '</div>'
+      + '<h4>' + srcEsc(c.claim) + '</h4>'
+      + '<p class="kwhy">' + srcEsc(c.why || '') + '</p>'
+      + '<div class="kfoot">'
+      +   '<button class="kbtn undo" onclick="unhideCard(' + c.id + ',this,\'' + (c.hidden_by === 'you' ? 'unhide' : 'show') + '\')">Show it after all</button>'
+      +   '<a class="ksrc" href="#item=' + c.item_id + '" onclick="feedOpened(' + c.id + ');openCardItem(' + c.item_id + ',' + c.id + ');return false">'
+      +      srcEsc(c.item_title || 'source') + ' \u2197</a>'
+      + '</div></div>').join('');
+  }catch(e){ line.textContent = 'Could not load that: ' + e.message; }
+}
+
+async function unhideCard(id, btn, what){
+  btn.disabled = true;
+  try{
+    const r = await fetch('/api/cards/' + id + '/mark', {method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({profile: TRUNK_PROFILE(), mark: what || 'unhide'})});
+    const d = await r.json(); if (!d.ok) throw new Error(d.error || 'refused');
+    const el = btn.closest('.kcard'); if (el) el.remove();
+    const left = [...document.querySelectorAll('#hiddenList .kcard')];
+    const mine = left.filter(x => x.querySelector('.kchip').classList.contains('new')).length;
+    document.getElementById('hiddenLine').textContent = hiddenLine(left.length, mine);
+    if (!left.length) document.getElementById('hiddenList').innerHTML =
+      '<p class="feedend">Nothing is being held back.</p>';
+    toast('Back in the feed');
+    const hid = document.getElementById('hiddenN');
+    if (hid) hid.textContent = Math.max(0, (Number(hid.textContent) || 0) - 1);
+  }catch(e){ toast('Could not undo that: ' + e.message); btn.disabled = false; }
+}
+
+/* ---------- sources ---------- */
+const SRC_KIND = {youtube_channel:'YouTube', youtube_playlist:'Playlist', feed:'Website',
+                  site:'Website', pdf:'PDF', book:'Book', media:'Local media'};
+function srcEsc(t){ return String(t||'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function srcT(ms){ const s=Math.floor((ms||0)/1000), h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=s%60;
+  return (h? h+':'+String(m).padStart(2,'0') : m) + ':' + String(x).padStart(2,'0'); }
+function srcDur(s){ s=Math.floor(s||0); if(!s) return ''; const h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=s%60;
+  return h ? h+'h '+m+'m' : m+'m '+String(x).padStart(2,'0')+'s'; }
+
+let SRC_CACHE = [];
+function srcAgo(ts){
+  if (!ts) return 'never synced';
+  const s = Math.max(0, Math.round(Date.now() / 1000 - ts));
+  if (s < 3600) return 'synced ' + Math.max(1, Math.round(s / 60)) + ' min ago';
+  if (s < 86400) return 'synced ' + Math.round(s / 3600) + ' h ago';
+  return 'synced ' + Math.round(s / 86400) + ' days ago';
+}
+function openSourceShelf(si, shi){
+  const s = SRC_CACHE[si];
+  const sh = s && (s.shelves || [])[shi];
+  if (!sh) return;
+  document.querySelector('.tab[data-tab="lib"]').click();
+  openShelf(sh.key);
+}
+/* One row per source: what it gave you, and how much of it still has no words.
+   The items themselves live on their shelves, not here — a list of thirty tiles
+   under every source was the same library printed six times. */
+async function loadSources(){
+  const box = document.getElementById('srcList');
+  if(!box) return;
+  try{
+    const d = await (await fetch('/api/sources')).json();
+    document.getElementById('srcN').textContent = d.items;
+    SRC_CACHE = d.sources;
+    box.innerHTML = d.sources.map((s, si) => {
+      const gap = Math.max(0, (s.items || 0) - (s.items_text || 0));
+      const nums = [s.items + (s.items === 1 ? ' item' : ' items'),
+                    (s.items_text || 0) + ' with text',
+                    gap ? gap + ' still to transcribe' : 'all transcribed',
+                    (s.cards || 0) + ' cards' + (s.kept ? ', ' + s.kept + ' kept' : '')].join(' · ');
+      const shelves = (s.shelves || []).map((sh, shi) =>
+        '<div class="item" onclick="openSourceShelf(' + si + ',' + shi + ')">'
+        + '<span>' + srcEsc(sh.title) + '</span>'
+        + '<span class="w">' + sh.items + (sh.items === 1 ? ' item ›' : ' items ›') + '</span></div>').join('');
+      return '<div class="srccard"><div class="top"><h3>' + srcEsc(s.name) + '</h3>'
+        + '<span class="kind">' + (SRC_KIND[s.kind] || s.kind) + '</span></div>'
+        + '<div class="nums">' + nums + ' · ' + srcAgo(s.last_synced) + '</div>'
+        + (shelves || '<div class="item none">nothing synced yet</div>') + '</div>';
+    }).join('');
+    box.insertAdjacentHTML('afterbegin', offCardHtml());
+  }catch(e){
+    box.innerHTML = offCardHtml() ||
+      '<div class="srccard">Could not reach the Trunk server, and nothing is saved on this device yet.</div>';
+  }
+}
+function openItem(id, cardId){
+  const h = '#item=' + id + (cardId ? '&card=' + cardId : '');
+  const url = location.pathname + h;
+  const standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches)
+    || navigator.standalone === true;
+  // A phone browser is not a desktop. window.open there means a new tab: a fresh DNS
+  // lookup, a fresh TLS handshake and a navigation that needs the tunnel awake, and on a
+  // origin that only answers over a VPN is the flimsiest path there is — when it fails the tap shows
+  // the browser's "site can't be reached" page instead of the item. In-document
+  // navigation never touches the network, and Back already returns to the list.
+  const touch = window.matchMedia && matchMedia('(hover: none) and (pointer: coarse)').matches;
+  if (!standalone && !touch){
+    const w = window.open(url, '_blank');
+    if (w) return;
+  }
+  if (location.hash === h) routeHash();
+  else location.hash = h;
+}
+
+function binCtl(item){
+  if (item.binned_at)
+    return '<div class="binctl"><button class="barbtn" onclick="binItem(' + item.id + ',1)">Restore to the library</button>'
+      + '<span class="binhint">In the bin — hidden from the library and the cards</span></div>';
+  BINFOLDER[item.id] = item.folder || null;
+  let h = '<div class="binctl"><button class="barbtn" onclick="binItem(' + item.id + ')">Bin this item</button>';
+  if (item.folder_n)
+    h += '<button class="barbtn" onclick="binFolderOf(' + item.id + ')">Bin this folder + '
+      + item.folder_n + ' more item' + (item.folder_n === 1 ? '' : 's') + '</button>';
+  if (item.folder) h += '<span class="binhint">' + srcEsc(item.folder) + '</span>';
+  return h + '</div>';
+}
+
+async function showItem(id, cardId){
+  stopPlayback();
+  const d = document.getElementById('srcDetail');
+  const list = document.getElementById('srcList');
+  if (list && !list.classList.contains('hide')) window.__srcScroll = window.scrollY;
+  list.classList.add('hide');
+  document.getElementById('srcHead').classList.add('hide');   /* the intro is for browsing, not
+                                                                  for watching */
+  d.classList.remove('hide');
+  window.scrollTo(0, 0);            /* the detail replaces the list; a tap that leaves the viewport
+                                       where the list was is a tap that looks like it did nothing */
+  d.innerHTML = '<div class="srccard">Loading…</div>';
+  /* A card is a quote at a place. Ask where that place is before rendering, so the
+     player or reader opens on the quote instead of at the beginning of the source. */
+  const anchor = cardId ? await locateCard(cardId) : null;
+  let item;
+  try { item = (await (await fetch('/api/items/' + id)).json()).item; }
+  catch(e) { d.innerHTML = '<div class="srccard">Could not load that item.</div>'; return; }
+  if(!item){ d.innerHTML = '<div class="srccard">That item no longer exists.</div>'; return; }
+  window.__curItem = item;
+  const fromShelf = (ITEM_FROM && ITEM_FROM.shelf) || (item.shelf && item.shelf.key);
+  const shelfTitle = (item.shelf && item.shelf.title) || 'Shelf';
+  const back = '<button class="back" onclick="closeItem()">'
+    + (cardId ? '‹ Cards' : fromShelf ? '‹ ' + srcEsc((item.shelf && item.shelf.title) || 'Shelf') : '‹ Sources')
+    + '</button>';
+  /* Say out loud where this view came from. A card is a quote at a place, and when the phone
+     shows the source from the top there is no way to tell whether the passage was missed, the
+     locate call failed, or an older build is running — this line answers all three. */
+  let fromNote = '';
+  if(cardId){
+    const where = anchor
+      ? (anchor.locator
+          || (anchor.ms != null ? srcT(anchor.ms) : null)
+          || (anchor.para != null ? 'paragraph ' + anchor.para : 'the passage'))
+      : null;
+    fromNote = '<div class="fromcard' + (anchor ? '' : ' miss') + '">from card #' + cardId
+      + (anchor ? ' — jumped to ' + srcEsc(String(where))
+                : ' — could not find that passage, so this starts at the top')
+      + '</div>';
+  }
+  /* the shelf this came out of, so an item is never shown without its place */
+  const sh = item.shelf;
+  const crumb = sh ? '<div class="crumb">'
+    + '<a onclick="openShelfFromItem()">' + srcEsc(sh.title) + '</a>'
+    + (sh.section ? '<span>› ' + srcEsc(sh.section) + '</span>' : '')
+    + '<span>' + (sh.index ? '· item ' + sh.index + ' of ' + sh.count : '· book to read') + '</span></div>' : '';
+  const h2 = crumb + '<h2>' + srcEsc(item.title) + '</h2>' + fromNote + binCtl(item);
+
+  if((item.kind === 'video' || item.kind === 'audio') && item.path){
+    const meta = [item.author ? srcEsc(item.author) : '',
+                  srcDur(item.duration_s),
+                  item.bytes ? Math.round(item.bytes / 1048576) + ' MB on disk' : 'on this device']
+                 .filter(Boolean).join(' · ');
+    const ext = ((item.path || '').match(/\.([a-z0-9]+)$/i) || [,''])[1].toLowerCase();
+    const warn = item.play !== 'ok'
+      ? '<div class="warn" id="playWarn">'
+        + '<b>' + (ext ? ext.toUpperCase() : 'This file') + ' will not play in a browser.</b> '
+        + (item.webcopy
+            ? 'A web copy is ready — it plays from here.'
+            : 'Trunk can repackage it as MP4 without re-encoding, which keeps the quality and takes a minute. ')
+        + (item.webcopy ? '' : '<button class="barbtn" onclick="remuxItem(' + item.id + ')">Make a web copy</button>')
+        + '</div>' : '';
+    d.innerHTML = back + h2
+      + '<div class="meta">' + meta + ' · <a href="/media/' + item.id + '?download" download>save file</a></div>'
+      + warn
+      + '<div id="plyHost"></div>'
+      + '<div class="tx"><div class="ln">No transcript for this recording, so it cannot make cards yet.</div></div>';
+    mountVideo(item, document.getElementById('plyHost'), anchor);
+    return itemEnd(item);
+  }
+
+  if(item.kind === 'video'){
+    const yt = 'https://www.youtube.com/watch?v=' + item.ext_id;
+    const lines = (item.transcript || []).map(l =>
+      '<div class="ln" data-ms="' + l.start_ms + '"><time onclick="seek(\'' + yt + '\',' + l.start_ms + ')">' + srcT(l.start_ms) + '</time>'
+      + '<span>' + srcEsc(l.text) + '</span></div>').join('');
+    d.innerHTML = back + h2
+      + '<div class="meta">' + srcDur(item.duration_s) + ' · ' + (item.transcript_words || 0).toLocaleString()
+      + ' words · ' + (item.caption_kind || 'no') + ' captions · '
+      + '<a href="' + yt + '" target="_blank" rel="noopener">open on YouTube ↗</a></div>'
+      + '<div id="plyHost"></div>'
+      + '<div class="tx">' + (lines || '<div class="ln">No transcript stored for this one.</div>') + '</div>';
+    mountVideo(item, document.getElementById('plyHost'), anchor);
+    if(anchor && anchor.type === 'media') highlightTranscript(anchor.ms);
+    return itemEnd(item);
+  }
+
+  if(item.kind === 'epub'){
+    const info = '<div class="meta">' + (item.author ? srcEsc(item.author) + ' · ' : '')
+      + (item.words || 0).toLocaleString() + ' words · '
+      + (item.bytes ? Math.round(item.bytes / 1048576) + ' MB on disk' : 'epub') + ' · '
+      + '<a href="/media/' + item.id + '?download" download>save file</a></div>';
+    d.innerHTML = back + h2 + info + '<div id="plyHost"></div>';
+    mountBook(item, document.getElementById('plyHost'), anchor);
+    return itemEnd(item);
+  }
+
+  if(item.kind === 'pdf' && item.path){
+    const info = '<div class="meta">' + (item.words || 0).toLocaleString() + ' words · pdf · '
+      + '<a href="/media/' + item.id + '?download" download>save file</a></div>';
+    d.innerHTML = back + h2 + info + '<div id="plyHost"></div>';
+    mountDoc(item, document.getElementById('plyHost'));
+    if(anchor) setTimeout(() => highlightQuote(anchor.snippet), 400);
+    return itemEnd(item);
+  }
+
+  const paras = (item.paragraphs || []).map(p =>
+    '<div class="para" id="para-' + p.n + '"><b>' + p.n + '</b>' + srcEsc(p.text) + '</div>').join('');
+  d.innerHTML = back + h2
+    + '<div class="meta">' + (item.words || 0).toLocaleString() + ' words · ' + item.kind + ' · '
+    + '<a href="' + (item.url || '#') + '" target="_blank" rel="noopener">open source ↗</a></div>'
+    + '<div class="tx">' + (paras || '<div class="para">No text stored.</div>') + '</div>';
+  if(anchor){
+    const target = anchor.type === 'text' ? document.getElementById('para-' + anchor.para) : null;
+    if(target){ target.classList.add('hl'); scrollToBlock(target); }
+    else highlightQuote(anchor.snippet);
+  }
+  mountOffBar(item);
+  itemEnd(item);
+}
+async function remuxItem(id){
+  const btn = document.querySelector('#playWarn .barbtn');
+  if (btn){ btn.disabled = true; btn.textContent = 'Repackaging…'; }
+  try{
+    const r = await fetch('/api/items/' + id + '/remux', {method:'POST'});
+    const d = await r.json();
+    if (!d.ok) throw new Error(d.error || 'ffmpeg refused');
+    toast('Web copy ready — ' + Math.round(d.bytes / 1048576) + ' MB');
+    showItem(id);
+  }catch(e){
+    toast('Could not repackage that file: ' + e.message);
+    if (btn){ btn.disabled = false; btn.textContent = 'Make a web copy'; }
+  }
+}
+function goFullscreen(el){
+  // iPhone Safari only fullscreens a <video> element through its own webkit API, and an
+  // installed PWA cannot fullscreen an iframe at all — so fall back to filling the screen.
+  if (el.tagName === 'VIDEO' && el.webkitEnterFullscreen){ el.webkitEnterFullscreen(); return; }
+  if (el.requestFullscreen){
+    el.requestFullscreen().catch(() => el.classList.toggle('fill'));
+    return;
+  }
+  el.classList.toggle('fill');
+}
+function addFullscreenBtn(box, el){
+  const row = document.createElement('div');
+  row.className = 'plyrow';
+  const b = document.createElement('button');
+  b.className = 'barbtn';
+  b.textContent = 'Full screen';
+  b.onclick = () => goFullscreen(el);
+  row.appendChild(b);
+  if (el.tagName === 'IFRAME'){                    /* a phone cannot fullscreen an embed */
+    const o = document.createElement('button');
+    o.className = 'barbtn';
+    o.textContent = 'Watch on YouTube';
+    o.onclick = () => window.open('https://www.youtube.com/watch?v=' + el.dataset.yt, '_blank');
+    row.appendChild(o);
+  }
+  box.appendChild(row);
+}
+function pager(item){
+  const s = item.shelf;
+  if (!s || (!s.prev_id && !s.next_id)) return '';
+  const prev = s.prev_id
+    ? '<button class="barbtn" onclick="gotoItem(' + s.prev_id + ')">‹ ' + srcEsc(s.prev_title || 'previous') + '</button>'
+    : '<span></span>';
+  const next = s.next_id
+    ? '<button class="barbtn" onclick="gotoItem(' + s.next_id + ')">' + srcEsc(s.next_title || 'next') + ' ›</button>'
+    : '<span></span>';
+  return '<div class="pager">' + prev + next + '</div>';
+}
+function itemEnd(item){
+  const d = document.getElementById('srcDetail');
+  if (d) d.insertAdjacentHTML('beforeend', pager(item));
+  return mountOffBar(item);
+}
+function gotoItem(id){
+  const h = '#item=' + id;
+  if (location.hash === h) routeHash(); else location.hash = h;
+}
+function offerNext(item){
+  const el = line();
+  if (!el) return;
+  const s = item.shelf;
+  if (s && s.next_id){
+    el.innerHTML = '<button class="barbtn" onclick="gotoItem(' + s.next_id + ')">Next: '
+      + srcEsc(s.next_title || 'the next one in this shelf') + ' ›</button>';
+  }else{
+    el.innerHTML = '<b>That was the end of this shelf.</b>';
+  }
+}
+function openShelfFromItem(){
+  const item = window.__curItem;
+  const key = (item && item.shelf && item.shelf.key) || LIB_SHELF;
+  if (!key) return;
+  document.querySelector('.tab[data-tab="lib"]').click();
+  openShelf(key);
+}
+function closeItem(){
+  document.getElementById('srcDetail').classList.add('hide');
+  document.getElementById('srcList').classList.remove('hide');
+  document.getElementById('srcHead').classList.remove('hide');
+  if(location.hash) history.replaceState(null, '', location.pathname);
+  /* opened from a shelf, or from anywhere while sitting on one: go back to the
+     shelf you were in, in the row you left */
+  const backKey = (ITEM_FROM && ITEM_FROM.shelf)
+    || (window.__curItem && window.__curItem.shelf && window.__curItem.shelf.key);
+  if (backKey){
+    ITEM_FROM = null;
+    document.querySelector('.tab[data-tab="lib"]').click();
+    openShelf(backKey);
+    return;
+  }
+  window.scrollTo(0, window.__srcScroll || 0);   /* come back to the row you left, not the top */
+}
+function routeHash(){
+  // the card id travels in the hash so a reload/reopen lands on the quoted passage again
+  const rd = location.hash.match(/^#read=(\d+)/);
+  if (rd){ rdFull(Number(rd[1])); return; }
+  rdFullClose(true);              /* any other address means the book is closed */
+  const sh = location.hash.match(/^#shelf=(.+)$/);
+  if (sh){ document.querySelector('.tab[data-tab="lib"]').click();
+           openShelf(decodeURIComponent(sh[1]), false); return; }
+  const m = location.hash.match(/^#item=(\d+)(?:(?:&|&amp;)?card=(\d+))?/);
+  if(m){ document.querySelector('.tab[data-tab="src"]').click();
+         showItem(Number(m[1]), m[2] ? Number(m[2]) : undefined); }
+}
+window.addEventListener('hashchange', routeHash);
+
+/* ---------- playback, resume, reading ---------- */
+const TRUNK_PROFILE = () => localStorage.getItem('trunk.profile') || 'tim';
+const WPM = 220;                                  /* plain reading speed, for estimates */
+
+function fmtLen(sec){
+  sec = Math.max(0, Math.round(sec || 0));
+  if (sec < 60) return sec + ' s';
+  const m = Math.round(sec / 60);
+  if (m < 60) return m + ' min';
+  const h = Math.floor(m / 60), r = m % 60;
+  return r ? h + ' h ' + r + ' min' : h + ' h';
+}
+
+let POS_TIMER = {};
+/* The Library is a snapshot of a moment. `LIB_DIRTY` says a position has landed since
+   that snapshot, so the next view of it must read again rather than show old rows. */
+let LIB_AT = 0, LIB_DIRTY = true, LIB_SOON = null;
+function libLoaded(){ LIB_AT = Date.now(); LIB_DIRTY = false; }
+function libTouch(){
+  LIB_DIRTY = true;
+  const sec = document.getElementById('lib');
+  if (!sec || sec.classList.contains('hide')) return;                    /* reading something else */
+  if ((document.getElementById('src') || {}).className !== 'hide') return;  /* an item is open */
+  clearTimeout(LIB_SOON);
+  LIB_SOON = setTimeout(() => loadLibrary(), 400);                      /* no button press to wait for */
+}
+const PEND_KEY = 'trunk.pos.pending';        // positions changed while offline
+function pendIds(){ try { return JSON.parse(localStorage.getItem(PEND_KEY) || '[]'); } catch (e) { return []; } }
+function pendAdd(id){ const p = pendIds(); if (!p.includes(id)) { p.push(id); localStorage.setItem(PEND_KEY, JSON.stringify(p)); } }
+function pendDel(id){ localStorage.setItem(PEND_KEY, JSON.stringify(pendIds().filter(x => x !== id))); }
+
+async function sendPos(itemId, fallback){
+  const l = localPos(itemId) || fallback;
+  if (!l) return;
+  try {
+    const r = await fetch('/api/progress', {method:'POST', headers:{'Content-Type':'application/json'},
+      keepalive:true,                      /* survives the page going away mid-flight */
+      body: JSON.stringify({item_id:itemId, profile:TRUNK_PROFILE(),
+        position_ms:l.position_ms, position_pct:l.position_pct, locator:l.locator})});
+    if (!r.ok) throw new Error('http ' + r.status);
+    pendDel(itemId);
+    libTouch();
+  } catch (e) { pendAdd(itemId); }        // no line: hold it here until there is one
+}
+
+/* `now`: the page may be gone before a second passes, so go straight to the wire. */
+function savePos(itemId, obj, now){
+  clearTimeout(POS_TIMER[itemId]);
+  POS_TIMER[itemId] = null;
+  try { localStorage.setItem(posKey(itemId), JSON.stringify(Object.assign({t:Date.now()}, obj))); } catch (e) {}
+  if (now) return sendPos(itemId, obj);
+  POS_TIMER[itemId] = setTimeout(() => { POS_TIMER[itemId] = null; sendPos(itemId, obj); }, 1000);
+}
+
+/* A tab switch must not beat the second the debounce is still holding. */
+async function posFlush(){
+  const ids = Object.keys(POS_TIMER).filter(id => POS_TIMER[id]);
+  if (!ids.length) return;
+  ids.forEach(id => { clearTimeout(POS_TIMER[id]); POS_TIMER[id] = null; });
+  await Promise.all(ids.map(id => sendPos(id)));
+}
+
+/* the newer of the two wins — a position read offline must not be undone by an older row */
+async function loadPos(itemId){
+  const local = localPos(itemId);
+  let remote = null;
+  try {
+    const r = await (await fetch('/api/progress?item=' + itemId + '&profile=' +
+      encodeURIComponent(TRUNK_PROFILE()))).json();
+    remote = r.progress || null;
+  } catch (e) {}
+  if (local && (!remote || (local.t / 1000) > ((remote.updated_at || 0) + 1))){
+    if (remote) pendAdd(itemId);            // this device is ahead, send it up when it can
+    return local;
+  }
+  return remote || local;
+}
+
+/* Grades made with no signal wait here, in order, and go up once. */
+function revQueue(){
+  try { return JSON.parse(localStorage.getItem('trunk.rev.pending') || '[]'); } catch (e) { return []; }
+}
+function revSave(q){
+  try { localStorage.setItem('trunk.rev.pending', JSON.stringify(q.slice(-500))); } catch (e) {}
+}
+function revAdd(op){
+  const q = revQueue(); q.push(op); revSave(q);
+}
+async function flushRev(){
+  const q = revQueue();
+  if (!q.length) return;
+  const left = [];
+  for (const op of q){
+    try {
+      const r = await fetch('/api/review', {method:'POST',
+        headers:{'Content-Type':'application/json'}, body: JSON.stringify(op)});
+      if (!r.ok) left.push(op);
+    } catch (e) { left.push(op); break; }
+  }
+  revSave(left);
+  const sent = q.length - left.length;
+  if (sent) toast(sent + ' offline grade' + (sent === 1 ? '' : 's') + ' sent · ' + left.length + ' left');
+}
+
+async function flushPos(){
+  const ids = pendIds();
+  if (!ids.length) return;
+  for (const id of ids){
+    const l = localPos(id);
+    if (!l) { pendDel(id); continue; }
+    try {
+      const r = await fetch('/api/progress', {method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({item_id:+id, profile:TRUNK_PROFILE(), position_ms:l.position_ms,
+          position_pct:l.position_pct, locator:l.locator})});
+      if (!r.ok) break;
+      pendDel(id);
+    } catch (e) { break; }
+  }
+}
+window.addEventListener('online', () => { flushPos(); flushRev(); });
+/* Not every browser fires 'online' when signal creeps back (iOS in particular),
+   so the queue also retries on a slow timer instead of waiting for a reload. */
+setInterval(() => {
+  if (navigator.onLine && (revQueue().length || pendIds().length)) { flushRev(); flushPos(); }
+}, 60000);
+
+function localPos(itemId){
+  try { return JSON.parse(localStorage.getItem(posKey(itemId)) || 'null'); } catch (e) { return null; }
+}
+
+/* "12 min in · 31 min to go" — the one line shown for anything with a clock */
+function resumeLine(pos, durSec){
+  if (!pos) return '';
+  const at = pos.position_ms != null ? Math.round(pos.position_ms / 1000)
+                                     : Math.round((pos.position_pct || 0) * (durSec || 0));
+  if (!at) return durSec ? fmtLen(durSec) + ' long' : '';
+  const left = Math.max(0, Math.round((durSec || 0) - at));
+  return fmtLen(at) + ' in' + (durSec ? ' · ' + fmtLen(left) + ' to go' : '');
+}
+
+let YTP = {api:null, player:null, itemId:null, dur:0, timer:null};
+
+function loadYTApi(cb){
+  if (window.YT && window.YT.Player) return cb();
+  if (!YTP.api){
+    YTP.api = new Promise(res => {
+      const prev = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = () => { try { if (prev) prev(); } catch (e) {} res(); };
+      const s = document.createElement('script');
+      s.src = 'https://www.youtube.com/iframe_api';
+      s.onerror = () => res();                    /* offline: keep the plain embed */
+      document.head.appendChild(s);
+    });
+  }
+  YTP.api.then(cb);
+}
+
+/* A phone that locks, or a tab that is closed, does not get a pause event from YouTube:
+   the clock simply stops being read. Save on the way out or the last few minutes are lost. */
+function ytSaveNow(){
+  try {
+    if (YTP.player && YTP.player.getCurrentTime && YTP.itemId){
+      const t = YTP.player.getCurrentTime();
+      if (t > 0) savePos(YTP.itemId, {position_ms: Math.round(t * 1000)}, true);
+    }
+  } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { ytSaveNow(); return; }
+  /* back in the app: rows may have moved while it was away, so a stale Library reads again */
+  const lib = document.getElementById('lib');
+  if (lib && !lib.classList.contains('hide') && (LIB_DIRTY || Date.now() - LIB_AT > 60000)) loadLibrary();
+});
+window.addEventListener('pagehide', ytSaveNow);
+window.addEventListener('beforeunload', ytSaveNow);
+
+function stopPlayback(){
+  ytSaveNow();
+  clearInterval(YTP.timer); YTP.timer = null;
+  try { if (YTP.player && YTP.player.pauseVideo) YTP.player.pauseVideo(); } catch (e) {}
+  try { if (YTP.player && YTP.player.destroy) YTP.player.destroy(); } catch (e) {}
+  YTP.player = null; YTP.itemId = null;
+}
+
+function seek(yt, ms){
+  if (YTP.player && YTP.player.seekTo && YTP.itemId){
+    YTP.player.seekTo(ms / 1000, true);
+    const box = document.getElementById('plyBox');
+    if (box) box.scrollIntoView({behavior:'smooth', block:'center'});
+    savePos(YTP.itemId, {position_ms: Math.round(ms)});
+    return;
+  }
+  // No IFrame API (offline, or the script was blocked): drive the embed directly.
+  const frame = document.getElementById('ytFrame');
+  if (frame && YTP.itemId){
+    const base = yt.replace('https://www.youtube.com/watch?v=', 'https://www.youtube.com/embed/');
+    frame.src = base + '?start=' + Math.floor(ms / 1000) + '&autoplay=1&rel=0&enablejsapi=1';
+    frame.scrollIntoView({behavior:'smooth', block:'center'});
+    savePos(YTP.itemId, {position_ms: Math.round(ms)});
+    const line = document.getElementById('resumeLine');
+    if (line) line.innerHTML = '<b>' + srcEsc(resumeLine({position_ms: ms}, YTP.dur)) + '</b>';
+    return;
+  }
+  window.open(yt + '&t=' + Math.floor(ms / 1000) + 's', '_blank');
+}
+
+async function mountVideo(item, host, anchor){
+  const pos = await loadPos(item.id);
+  const jump = anchor && anchor.type === 'media' ? Math.floor(anchor.ms / 1000) : null;
+  // A card jump beats a resume: you asked for that moment, not where you stopped.
+  const at = jump != null ? jump : (pos && pos.position_ms ? Math.floor(pos.position_ms / 1000) : 0);
+  const dur = item.duration_s || 0;
+  YTP.itemId = item.id; YTP.dur = dur;
+  host.innerHTML = '<div class="ply" id="plyBox"></div><div class="resume" id="resumeLine">' +
+    srcEsc(resumeLine(pos, dur) || (dur ? fmtLen(dur) + ' long' : '')) + '</div>';
+  const box = document.getElementById('plyBox');
+  const line = () => document.getElementById('resumeLine');
+
+  if (item.path){                                    /* a file we already hold: play it here */
+    const silent = item.kind === 'audio';
+    const v = document.createElement(silent ? 'audio' : 'video');
+    v.controls = true; v.preload = 'metadata'; if (!silent) v.playsInline = true;
+    v.src = await mediaSrc(item);
+    box.appendChild(v);
+    addFullscreenBtn(box, v);
+    v.addEventListener('loadedmetadata', () => {
+      // resume unless they stopped in the closing seconds (scaled, so short clips work)
+      const tail = Math.min(20, Math.max(1, v.duration * 0.1));
+      if (jump != null) v.currentTime = jump;        /* a card quote: go exactly there */
+      else if (at && at < v.duration - tail) v.currentTime = at;
+    });
+    v.addEventListener('timeupdate', () => {
+      const p = {position_ms: Math.round(v.currentTime * 1000)};
+      if (line()) line().innerHTML = '<b>' + srcEsc(resumeLine(p, v.duration || dur)) + '</b>';
+      if (Math.floor(v.currentTime) % 5 === 0) savePos(item.id, p);
+    });
+    v.addEventListener('pause', () => savePos(item.id, {position_ms: Math.round(v.currentTime * 1000)}));
+    v.addEventListener('ended', () => {
+      savePos(item.id, {position_ms: Math.round(v.duration * 1000)});
+      offerNext(item);
+    });
+    return;
+  }
+
+  if (!item.ext_id) return;                          /* nothing to embed */
+
+  const frame = document.createElement('iframe');
+  frame.id = 'ytFrame';
+  frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; picture-in-picture';
+  frame.allowFullscreen = true;
+  frame.src = 'https://www.youtube.com/embed/' + encodeURIComponent(item.ext_id) +
+              '?start=' + at + '&rel=0&enablejsapi=1';
+  frame.dataset.yt = item.ext_id || '';
+  box.appendChild(frame);
+  addFullscreenBtn(box, frame);
+
+  loadYTApi(() => {
+    if (!(window.YT && window.YT.Player)) return;    /* no API: embed still plays, no live clock */
+    YTP.player = new window.YT.Player('ytFrame', {
+      events: {
+        onReady: () => {
+          YTP.itemId = item.id;
+          YTP.dur = YTP.player.getDuration() || dur;
+          if (line()) line().innerHTML = '<b>' + srcEsc(resumeLine({position_ms: YTP.player.getCurrentTime() * 1000}, YTP.dur)) + '</b>';
+        },
+        onStateChange: ev => {
+          if (ev.data === 1) startYTick(item.id);
+          if (ev.data === 0){                     /* finished — offer the next in the shelf */
+            clearInterval(YTP.timer); YTP.timer = null;
+            savePos(item.id, {position_ms: Math.round((YTP.player.getDuration() || YTP.dur) * 1000)});
+            offerNext(item);
+          }
+          if (ev.data === 2){ clearInterval(YTP.timer); YTP.timer = null;
+            savePos(item.id, {position_ms: Math.round(YTP.player.getCurrentTime() * 1000)}); }
+        }
+      }
+    });
+  });
+}
+
+function startYTick(itemId){
+  clearInterval(YTP.timer);
+  YTP.timer = setInterval(() => {
+    if (!YTP.player || !YTP.player.getCurrentTime) return;
+    const t = YTP.player.getCurrentTime(), d = YTP.player.getDuration() || YTP.dur;
+    const line = document.getElementById('resumeLine');
+    if (line) line.innerHTML = '<b>' + srcEsc(resumeLine({position_ms: t * 1000}, d)) + '</b>';
+    savePos(itemId, {position_ms: Math.round(t * 1000)});
+  }, 5000);
+}
+
+/* One number for a book's place, so Where you left off and the shelf row agree. */
+const bookPct = p => (p >= 1 ? Math.round(p) : Number(p || 0).toFixed(1)) + '% read';
+/* ---------- book reader ---------- */
+let BK = {item:null, info:null, chapter:0, t:null, el:'rdBody'};
+const RF = {from:null, ret:null};   /* ret: the address to come back to */
+const RF_PX = [16.5, 18.5, 21];                 /* the three text sizes, in px */
+
+function rfSize(){
+  const n = parseInt(localStorage.getItem('trunk.reader.size') || '1', 10);
+  return isNaN(n) ? 1 : Math.max(0, Math.min(RF_PX.length - 1, n));
+}
+
+const rdBodyEl = () => document.getElementById(BK.el);
+const rdLineEl = () => document.getElementById(BK.el === 'rfBody' ? 'rfLine' : 'rdLine');
+const rdTocEl  = () => document.getElementById(BK.el === 'rfBody' ? 'rfToc' : 'rdToc');
+
+/* A chapter is not the book: 40% of a chapter is not 40% of the book, and the
+   resume line has to say the one that matters. */
+function rdFrac(){
+  const body = rdBodyEl();
+  if (!body) return 0;
+  const max = body.scrollHeight - body.clientHeight;
+  return max > 0 ? Math.max(0, Math.min(1, body.scrollTop / max)) : 0;
+}
+
+function rdWordsBefore(n){
+  let acc = 0;
+  for (const c of BK.info.chapters){ if (c.n === n) break; acc += c.words; }
+  return acc;
+}
+
+function rdPctNow(){
+  if (!BK.info) return 0;
+  const cur = BK.info.chapters.find(c => c.n === BK.chapter) || {words:0};
+  const words = rdWordsBefore(BK.chapter) + rdFrac() * (cur.words || 0);
+  return Math.min(1, Math.max(0, words / (BK.info.words || 1)));
+}
+
+/* where a fraction of the book falls: the chapter, and how far into it */
+function rdPlace(pct){
+  const info = BK.info;
+  const target = Math.max(0, Math.min(1, pct || 0)) * (info.words || 1);
+  let acc = 0;
+  for (const c of info.chapters){
+    if (acc + c.words > target){
+      return {ch: c.n, frac: Math.max(0, Math.min(1, (target - acc) / Math.max(1, c.words)))};
+    }
+    acc += c.words;
+  }
+  const last = info.chapters[info.chapters.length - 1];
+  return {ch: last.n, frac: 1};
+}
+
+function rdSave(){
+  const body = rdBodyEl();
+  if (!body || !BK.info) return;
+  const frac = rdFrac();
+  const cur = BK.info.chapters.find(c => c.n === BK.chapter) || {words:0};
+  const words = rdWordsBefore(BK.chapter) + frac * (cur.words || 0);
+  const pct = Math.min(1, Math.max(0, words / (BK.info.words || 1)));
+  const line = rdLineEl();
+  /* one short line, so it stays on one line at 390 px: "Ch 2 of 23 · 1% · 4 h 23 min left" */
+  if (line) line.textContent = 'Ch ' + (BK.chapter + 1) + ' of ' + BK.info.chapters.length +
+    ' · ' + Math.round(pct * 100) + '% · ' +
+    fmtLen(Math.max(0, BK.info.words - words) / WPM * 60) + ' left';
+  savePos(BK.item.id, {position_pct: pct, locator: 'c' + BK.chapter});
+}
+
+async function rdOpen(n, frac){
+  BK.chapter = n;
+  const body = rdBodyEl();
+  if (!body || !BK.info) return;
+  body.innerHTML = '<div class="resume">Loading…</div>';
+  let html = '';
+  try { html = await (await fetch('/book/' + BK.item.id + '/c/' + n)).text(); } catch (e) {}
+  body.innerHTML = '<div class="chap">' + (html || '<p>Chapter text unavailable.</p>') + '</div>';
+  const toc = rdTocEl();
+  if (toc) toc.value = String(n);
+  body.scrollTop = Math.round((body.scrollHeight - body.clientHeight) * Math.max(0, Math.min(1, frac || 0)));
+  body.onscroll = () => { clearTimeout(BK.t); BK.t = setTimeout(rdSave, 700); };
+  rdSave();
+}
+
+function rdStep(d){
+  if (!BK.info) return;
+  const n = Math.max(0, Math.min(BK.info.chapters.length - 1, BK.chapter + d));
+  if (n !== BK.chapter) rdOpen(n, 0);
+}
+
+/* The page, not a box in a page. A book wants the whole screen: nothing else on it, the
+   chapter at the top for a thumb, and the line that says how much is left at the bottom.
+   The same reading machinery drives both views, so a place in one is a place in the other. */
+function rfShell(info){
+  let el = document.getElementById('rdFull');
+  if (!el){
+    el = document.createElement('div');
+    el.id = 'rdFull';
+    document.body.appendChild(el);
+  }
+  el.innerHTML =
+    '<div class="rfbar" id="rfBar">' +
+      '<button class="rfbtn" onclick="rdFullClose()" title="Close the book">✕</button>' +
+      '<select class="rftoc" id="rfToc" title="Chapter">' +
+        info.chapters.map(c => '<option value="' + c.n + '">' + (c.n + 1) + '. ' + srcEsc(c.title) + '</option>').join('') +
+      '</select>' +
+      '<button class="rfbtn" onclick="rdStep(-1)" title="Previous chapter">&lsaquo;</button>' +
+      '<button class="rfbtn" onclick="rdStep(1)" title="Next chapter">&rsaquo;</button>' +
+      '<button class="rfbtn" onclick="rdFont()" title="Text size">Aa</button>' +
+    '</div>' +
+    '<div class="rfbody" id="rfBody"></div>' +
+    '<div class="rfline" id="rfLine"></div>';
+  el.classList.add('on');
+  el.classList.remove('quiet');
+  document.getElementById('rfToc').onchange = e => rdOpen(Number(e.target.value), 0);
+  document.getElementById('rfBody').style.fontSize = RF_PX[rfSize()] + 'px';
+  /* tap the text and the page becomes just the page; tap again and the bars return */
+  document.getElementById('rfBody').addEventListener('click', () => {
+    const sel = String((window.getSelection && window.getSelection()) || '');
+    if (sel.length) return;                    /* selecting a quote is not a tap */
+    document.getElementById('rdFull').classList.toggle('quiet');
+  });
+}
+
+function rdFont(){
+  const n = (rfSize() + 1) % RF_PX.length;
+  try { localStorage.setItem('trunk.reader.size', String(n)); } catch (e) {}
+  const body = document.getElementById('rfBody');
+  if (body) body.style.fontSize = RF_PX[n] + 'px';
+  toast('Text size ' + (n + 1) + ' of ' + RF_PX.length);
+}
+
+async function rdFull(id){
+  if (!id && BK.item) id = BK.item.id;
+  id = Number(id);
+  if (!id) return;
+  const shell = document.getElementById('rdFull');
+  if (shell && shell.classList.contains('on') && BK.item && BK.item.id === id) return;  /* already reading */
+  const inlineOpen = !!(BK.item && BK.item.id === id && document.getElementById('rdBody') && BK.el === 'rdBody');
+  /* A book deep-linked straight to '#read=' has nothing behind it: give the phone's Back
+     button the item page to land on, so Back and ✕ do the same thing. */
+  if (!inlineOpen && /^#read=/.test(location.hash) && !RF.ret){
+    try { history.replaceState(null, '', '#item=' + id); history.pushState(null, '', '#read=' + id); } catch (e) {}
+  }
+  let item = (window.__curItem && window.__curItem.id === id) ? window.__curItem : null;
+  if (!item){
+    try { item = (await (await fetch('/api/items/' + id)).json()).item; } catch (e) {}
+  }
+  if (!item){ toast('Could not open that book'); return; }
+  let info = (BK.item && BK.item.id === id && BK.info) ? BK.info : null;
+  if (!info){
+    try { info = (await (await fetch('/api/book/' + id)).json()).book; } catch (e) {}
+  }
+  if (!info || !info.chapters || !info.chapters.length){
+    toast('This book could not be opened from disk');
+    return;
+  }
+  /* opening from the item page continues from the line you are on, not from the last save */
+  let pct = inlineOpen ? rdPctNow() : 0;
+  if (!pct){
+    const pos = await loadPos(id);
+    pct = (pos && pos.position_pct) || 0;
+  }
+  BK.item = item; BK.info = info;
+  if (!RF.from){
+    /* where to go back to: where readBook found us, else the book's own page.
+       Never '#read=' itself, and never a stale address from an earlier book. */
+    const fromHash = /^#read=/.test(location.hash) ? null : location.hash;
+    const back = fromHash !== null ? fromHash : (RF.ret || '#item=' + id);
+    RF.from = {hash: back, inline: inlineOpen};
+  }
+  rfShell(info);
+  document.body.classList.add('rflock');
+  BK.el = 'rfBody';
+  const at = rdPlace(pct);
+  await rdOpen(at.ch, at.frac);
+  const h = '#read=' + id;
+  if (location.hash !== h) history.replaceState(null, '', location.pathname + h);
+}
+
+function rdFullClose(keepHash){
+  const el = document.getElementById('rdFull');
+  if (!el || !el.classList.contains('on')) return;
+  const wasFull = BK.el === 'rfBody';
+  const pct = wasFull ? rdPctNow() : 0;
+  if (BK.item && wasFull) savePos(BK.item.id, {position_pct: pct, locator: 'c' + BK.chapter});
+  el.classList.remove('on');
+  el.classList.remove('quiet');
+  document.body.classList.remove('rflock');
+  BK.el = 'rdBody';
+  const from = RF.from || {};
+  RF.from = null; RF.ret = null;
+  if (!keepHash){
+    /* Back where you came from: the item page if it is underneath, else the shelf. */
+    const back = from.inline && BK.item ? '#item=' + BK.item.id : (from.hash || '');
+    history.replaceState(null, '', location.pathname + back);
+  }
+  if (from.inline && BK.item){
+    const at = rdPlace(pct);                    /* the item page's reader picks up here */
+    rdOpen(at.ch, at.frac);
+  }
+}
+
+/* a book opens as a page of its own */
+function readBook(id){
+  RF.ret = /^#read=/.test(location.hash) ? null : location.hash;   /* the way back, for this open only */
+  if (wantNewTab()){
+    const w = window.open(location.pathname + '#read=' + id, '_blank');
+    if (w) return;
+  }
+  const h = '#read=' + id;
+  if (location.hash === h) rdFull(id);
+  else location.hash = h;
+}
+
+async function mountBook(item, host, anchor){
+  let info = null;
+  try { info = (await (await fetch('/api/book/' + item.id)).json()).book; } catch (e) {}
+  if (!info || !info.chapters || !info.chapters.length){
+    host.innerHTML = '<div class="resume">This book could not be opened from disk.</div>';
+    return;
+  }
+  const pos = await loadPos(item.id);
+  BK.item = item; BK.info = info; BK.el = 'rdBody';
+  let startCh = 0, frac = 0;
+  if (anchor && anchor.type === 'book' && info.chapters.some(c => c.n === anchor.chapter)){
+    startCh = anchor.chapter;                       /* a card quote: go to its chapter */
+  } else if (pos && pos.position_pct){
+    const at = rdPlace(pos.position_pct);
+    startCh = at.ch; frac = at.frac;
+  }
+  host.innerHTML =
+    '<div class="rdtop"><select id="rdToc">' +
+      info.chapters.map(c => '<option value="' + c.n + '">' + (c.n + 1) + '. ' + srcEsc(c.title) + '</option>').join('') +
+    '</select>' +
+    '<button class="barbtn" onclick="rdStep(-1)" title="previous chapter">&lsaquo;</button>' +
+    '<button class="barbtn" onclick="rdStep(1)" title="next chapter">&rsaquo;</button>' +
+    '<button class="barbtn" onclick="rdFull(' + item.id + ')" title="read full screen">&#9974; full screen</button></div>' +
+    '<div class="rdline" id="rdLine"></div>' +
+    '<div class="reader" id="rdBody"></div>';
+  document.getElementById('rdToc').onchange = e => rdOpen(Number(e.target.value), 0);
+  await rdOpen(startCh, frac);
+  if (anchor && anchor.type === 'book'){
+    // The chapter is open: land on the quoted passage rather than the top of it.
+    if (!highlightQuote(anchor.snippet)){
+      const body = document.getElementById('rdBody');
+      if (body) body.scrollIntoView({block:'start'});
+    }
+  }
+}
+/* ---------- PDF ---------- */
+let DOC = {item:null, page:1};
+
+async function mountDoc(item, host){
+  const pos = await loadPos(item.id);
+  const page = pos && pos.locator ? (parseInt(String(pos.locator).replace(/\D/g, ''), 10) || 1) : 1;
+  const src = await mediaSrc(item);
+  DOC = {item:item, page:page, src:src};
+  host.innerHTML =
+    '<div class="rdtop"><button class="barbtn" onclick="docStep(-1)" title="previous page">&lsaquo;</button>' +
+    '<span class="rdline" id="docPage" style="margin:0">page ' + page + '</span>' +
+    '<button class="barbtn" onclick="docStep(1)" title="next page">&rsaquo;</button>' +
+    '<a class="barbtn" href="/media/' + item.id + '?download" download>save</a></div>' +
+    '<iframe class="docframe" id="docFrame" src="' + src + '#page=' + page + '&view=FitH"></iframe>';
+}
+
+function docStep(d){
+  if (!DOC.item) return;
+  DOC.page = Math.max(1, DOC.page + d);
+  const f = document.getElementById('docFrame');
+  if (f) f.src = (DOC.src || '/media/' + DOC.item.id) + '#page=' + DOC.page + '&view=FitH';
+  const s = document.getElementById('docPage');
+  if (s) s.textContent = 'page ' + DOC.page;
+  savePos(DOC.item.id, {locator: 'p' + DOC.page});
+}
+
+/* ---------- offline: a copy on this device ---------- */
+const OFF_CACHE = 'trunk-offline-v1';
+const offIdx = () => { try { return JSON.parse(localStorage.getItem('trunk.offline') || '{}'); } catch (e) { return {}; } };
+const offWrite = o => { try { localStorage.setItem('trunk.offline', JSON.stringify(o)); } catch (e) {} };
+const posKey = id => 'trunk.pos.' + TRUNK_PROFILE() + '.' + id;
+
+async function opfsMedia(){
+  const root = await navigator.storage.getDirectory();
+  return root.getDirectoryHandle('media', {create:true});
+}
+
+/* a file we hold can be copied into the browser's own storage */
+/* the MIME type has to travel with the copy: a typeless blob will not decode */
+function mimeOf(item){
+  const m = ((item && item.path) || '').toLowerCase().match(/\.([a-z0-9]+)$/);
+  const t = {mp4:'video/mp4', m4v:'video/mp4', webm:'video/webm', mov:'video/quicktime',
+             mkv:'video/x-matroska', mp3:'audio/mpeg', m4a:'audio/mp4', opus:'audio/ogg',
+             ogg:'audio/ogg', wav:'audio/wav', pdf:'application/pdf', epub:'application/epub+zip'};
+  return (m && t[m[1]]) || '';
+}
+
+async function saveFileOffline(item, onProgress){
+  const dir = await opfsMedia();
+  const fh = await dir.getFileHandle(String(item.id), {create:true});
+  const w = await fh.createWritable();
+  const res = await fetch(serverMediaUrl(item));
+  if (!res.ok) throw new Error('server said ' + res.status);
+  const total = Number(res.headers.get('content-length') || item.bytes || 0);
+  const type = (res.headers.get('content-type') || mimeOf(item) || '').split(';')[0];
+  if (!res.body){                              // very old browsers: one blob, no progress
+    await w.write(await res.blob());
+    await w.close();
+    return {bytes: await (await fh.getFile()).size, type: type};
+  }
+  const reader = res.body.getReader();
+  let got = 0;
+  for (;;){
+    const {done, value} = await reader.read();
+    if (done) break;
+    await w.write(value);
+    got += value.byteLength;
+    if (onProgress) onProgress(got, total);
+  }
+  await w.close();
+  return {bytes: await (await fh.getFile()).size, type: type};
+}
+
+function mb(n){ return n >= 1073741824 ? (n/1073741824).toFixed(1) + ' GB' : Math.round(n/1048576) + ' MB'; }
+async function freeSpace(){
+  try { const e = await navigator.storage.estimate(); return Math.max(0, (e.quota || 0) - (e.usage || 0)); }
+  catch (err) { return null; }
+}
+
+/* a book is chapters + images; cache the lot so it reads with no network */
+async function saveBookOffline(item){
+  const c = await caches.open(OFF_CACHE);
+  const info = (await (await fetch('/api/book/' + item.id)).json()).book;
+  const assets = new Set();
+  for (const ch of info.chapters){
+    const u = '/book/' + item.id + '/c/' + ch.n;
+    const html = await (await fetch(u)).text();
+    const found = html.match(/\/book\/\d+\/a\/[^"']+/g) || [];
+    found.forEach(a => assets.add(a));
+    await c.put(u, new Response(html, {headers:{'Content-Type':'text/html; charset=utf-8'}}));
+  }
+  for (const a of assets){
+    try { const r = await fetch(a); if (r.ok) await c.put(a, r.clone()); } catch (e) {}
+  }
+  await c.put('/api/book/' + item.id, new Response(JSON.stringify({book:info}), {headers:{'Content-Type':'application/json'}}));
+  const it = await (await fetch('/api/items/' + item.id)).text();
+  await c.put('/api/items/' + item.id, new Response(it, {headers:{'Content-Type':'application/json'}}));
+}
+
+async function offlineSaved(itemId){
+  const c = await caches.open(OFF_CACHE);
+  if (await c.match('/api/book/' + itemId)) return true;
+  try { const d = await opfsMedia(); await d.getFileHandle(String(itemId)); return true; } catch (e) {}
+  return false;
+}
+
+/* what the device will actually download: the browser copy when there is one */
+function fetchBytes(item){
+  return (item.webcopy && item.webbytes) ? item.webbytes : (item.bytes || 0);
+}
+
+async function offlineSave(item){
+  const btn = document.getElementById('offBtn');
+  if (btn){ btn.disabled = true; btn.textContent = 'saving…'; }
+  try {
+    let bytes = 0, type = '';
+    if (item.kind === 'epub'){
+      if (btn) btn.textContent = 'caching chapters…';
+      await saveBookOffline(item);
+    } else if (item.path){
+      const free = await freeSpace();
+      const pull = fetchBytes(item);       // the web copy can be a tenth of the original
+      if (free !== null && pull && pull > free * 0.95){
+        if (btn){ btn.disabled = false; btn.textContent = '⤓ save offline'; }
+        return toast('Not enough room: this file is ' + mb(pull) + ', ' + mb(free) + ' free');
+      }
+      const got = await saveFileOffline(item, (done, total) => {
+        if (!btn) return;
+        btn.textContent = total
+          ? 'saving ' + Math.round(done / total * 100) + '% · ' + mb(done) + ' of ' + mb(total)
+          : 'saving ' + mb(done);
+      });
+      bytes = got.bytes; type = got.type;
+    }
+    const o = offIdx();
+    o[item.id] = {title:item.title, kind:item.kind, bytes:bytes, type:type, at:Date.now()};
+    offWrite(o);
+    toast('Saved on this device');
+    loadSources();
+    showItem(item.id);
+  } catch (e) {
+    if (btn){ btn.disabled = false; btn.textContent = '⤓ save offline'; }
+    toast('Could not save: ' + (e.message || e));
+  }
+}
+
+async function offlineRemove(item){
+  const o = offIdx(); delete o[item.id]; offWrite(o);
+  if (item.kind === 'epub'){
+    const c = await caches.open(OFF_CACHE);
+    const keys = await c.keys();
+    for (const k of keys){
+      if (k.url.includes('/book/' + item.id + '/') || k.url.includes('/api/book/' + item.id) || k.url.includes('/api/items/' + item.id))
+        await c.delete(k);
+    }
+  } else {
+    try { const d = await opfsMedia(); await d.removeEntry(String(item.id)); } catch (e) {}
+  }
+  toast('Removed from this device');
+  loadSources();
+  showItem(item.id);
+}
+
+async function mountOffBar(item){
+  const d = document.getElementById('srcDetail');
+  if (!d) return;
+  const canSave = item.kind === 'epub' || !!item.path;
+  const saved = await offlineSaved(item.id);
+  const el = document.createElement('div');
+  el.className = 'offbar'; el.id = 'offBar';
+  el.innerHTML = saved
+    ? '<span class="offok">✓ on this device</span><button class="barbtn" id="offBtn">remove</button>'
+    : (canSave
+        ? '<button class="barbtn" id="offBtn">⤓ save offline</button><span class="rdline" style="margin:0" id="offHint">keeps a copy here — reads and plays with no network</span>'
+        : '<span class="rdline" style="margin:0">streams from the web · nothing local to save yet</span>');
+  d.appendChild(el);
+  const b = document.getElementById('offBtn');
+  if (b) b.onclick = () => saved ? offlineRemove(item) : offlineSave(item);
+  if (b && !saved){
+    freeSpace().then(free => {
+      const hint = document.getElementById('offHint');
+      if (!hint || free === null) return;
+      hint.textContent = (fetchBytes(item) ? mb(fetchBytes(item)) + ' · ' : '') + mb(free) + ' free on this device';
+    });
+  }
+}
+
+/* a saved item plays from this device; anything else streams from the server.
+   (No server probe: a cached 206 answers "online" while nothing actually plays.) */
+function serverMediaUrl(item){
+  // when a repackaged copy exists it *is* the playable rendition, so prefer it
+  const web = item.webcopy ? '?web=1' : '';
+  return '/media/' + item.id + web;
+}
+async function mediaSrc(item){
+  const rec = offIdx()[item.id];
+  if (rec){
+    try {
+      const d = await opfsMedia();
+      const f = await (await d.getFileHandle(String(item.id))).getFile();
+      return URL.createObjectURL(f.slice(0, f.size, rec.type || mimeOf(item)));
+    } catch (e) {}
+  }
+  return serverMediaUrl(item);
+}
+
+function offCardHtml(){
+  const o = offIdx();
+  const ids = Object.keys(o);
+  if (!ids.length) return '';
+  const rows = ids.map(id => {
+    const it = o[id];
+    return '<div class="item" onclick="openItem(' + id + ')"><span class="badge">' + it.kind + '</span><span>' +
+      srcEsc(it.title) + '</span><span class="w">' + (it.bytes ? (it.bytes < 1048576 ? Math.round(it.bytes / 1024) + ' KB' : (it.bytes / 1048576).toFixed(1) + ' MB') : 'cached') + '</span></div>';
+  }).join('');
+  return '<div class="srccard"><div class="top"><h3>On this device</h3><span class="kind">offline</span></div>' +
+    '<div class="items">' + rows + '</div></div>';
+}
+
+/* installable shell: service workers need a secure context (HTTPS or localhost) */
+const LOCAL_DEV = ['localhost', '127.0.0.1', '[::1]'].indexOf(location.hostname) >= 0;
+
+/* The build this page came from; matches SHELL in sw.js so a stale copy is visible. */
+window.__shellVersion = 'v39';
+
+/* A PWA that is resumed from the background keeps running the build it started with, so a
+   deploy can pass it by for days. Ask the server what it is serving and take one reload when the
+   answer differs; the sessionStorage flag stops a reload loop if the two ever disagree. */
+function checkBuild(){
+  return fetch('/api/version', {cache: 'no-store'})
+    .then(r => r.json())
+    .then(d => {
+      if (!d || !d.shell) return;
+      if (d.shell === window.__shellVersion) { try { sessionStorage.removeItem('trunk.stale'); } catch(e){} return; }
+      try {
+        if (sessionStorage.getItem('trunk.stale') === d.shell) return;   /* already tried */
+        sessionStorage.setItem('trunk.stale', d.shell);
+      } catch(e){}
+      location.reload();
+    })
+    .catch(() => {});
+}
+addEventListener('load', checkBuild);
+addEventListener('visibilitychange', () => { if (!document.hidden) checkBuild(); });
+
+/* The version screen behind the logo. It exists because "it's still broken" and "you are still
+   running Tuesday's build" look identical from the outside — one tap now tells them apart. */
+function hideVersion(){ document.getElementById('verSheet').classList.add('hide'); }
+async function showVersion(){
+  const sheet = document.getElementById('verSheet');
+  const rows  = document.getElementById('verRows');
+  document.getElementById('verNum').textContent = window.__shellVersion;
+  rows.innerHTML = '<div class="vrow2"><span>reading</span><span>…</span></div>';
+  sheet.classList.remove('hide');
+
+  const out = [];
+  const add = (k, v, warn) => out.push('<div class="vrow2"><span>' + k + '</span><span'
+    + (warn ? ' class="vwarn"' : '') + '>' + String(v) + '</span></div>');
+
+  add('this device', 'shell ' + window.__shellVersion);
+  try{
+    const s = await (await fetch('/api/version', {cache: 'no-store'})).json();
+    const behind = s.shell && s.shell !== window.__shellVersion;
+    add('server', 'shell ' + (s.shell || '?'), behind);
+    if (behind) add('behind', 'this device is older than the server — tap Reload app', true);
+  }catch(e){ add('server', 'not reachable', true); }
+
+  const ctl = navigator.serviceWorker && navigator.serviceWorker.controller;
+  add('offline copy', ctl ? 'saved' : 'not saved yet', !ctl);
+  try{
+    const ks = await caches.keys(); const bits = [];
+    for (const k of ks){
+      const c = await caches.open(k);
+      bits.push(k.replace(/^trunk-/, '') + ' ' + (await c.keys()).length);
+    }
+    add('caches', bits.join(' · ') || 'none');
+  }catch(e){ add('caches', 'unreadable'); }
+  try{
+    const h = await (await fetch('/api/health', {cache: 'no-store'})).json();
+    add('database', (h.words || 0) + ' words · schema v' + h.schema);
+  }catch(e){}
+  add('mode', (window.matchMedia && matchMedia('(display-mode: standalone)').matches)
+      ? 'installed app' : 'browser tab');
+  add('built', document.lastModified ? new Date(document.lastModified).toLocaleString() : 'unknown');
+  rows.innerHTML = out.join('');
+}
+
+let swRetry = null;
+
+function swNote(msg){
+  let el = document.getElementById('swNote');
+  if (!msg){ if (el) el.remove(); return; }
+  if (el){ el.querySelector('span').textContent = msg; return; }
+  el = document.createElement('div');
+  el.id = 'swNote'; el.className = 'warn';
+  el.style.margin = '0 14px 10px';
+  el.innerHTML = '<span>' + msg + '</span>'
+    + '<button class="barbtn" onclick="ensureShell()">retry</button>';
+  const h = document.querySelector('header');
+  if (h && h.parentNode) h.parentNode.insertBefore(el, h.nextSibling);
+  else document.body.insertBefore(el, document.body.firstChild);
+}
+
+function ensureShell(){
+  return swRetry ? swRetry() : Promise.resolve(null);
+}
+
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || LOCAL_DEV)) {
+  // One failed registration used to disable the offline copy for good: .catch(() => {})
+  // hid the error, so a first load with the tunnel asleep left the app unprotected and a
+  // dead tunnel later showed the browser's own "can't be reached" page.
+  swRetry = () => navigator.serviceWorker.register('/sw.js')
+    .then(reg => { swNote(null); return reg; })
+    .catch(() => { swNote('offline copy not saved yet — open once with a connection'); return null; });
+  addEventListener('load', ensureShell);
+  addEventListener('online', ensureShell);
+  addEventListener('visibilitychange', () => {
+    if (!document.hidden && !navigator.serviceWorker.controller) ensureShell();
+  });
+  // A newly activated worker takes over: the banner has done its job.
+  navigator.serviceWorker.addEventListener('controllerchange', () => swNote(null));
+}
+/* ================= DRIVE MODE =================
+   One audio element plays the whole queue, so the phone treats it as one long
+   listen and keeps going with the screen off. The steering wheel and headphone
+   buttons arrive as Media Session actions: next = skip (a weak "not for me" on an
+   idea), previous = back 15 s or hear the idea again. Nothing asks for a tap. */
+const DRIVE = {q: [], i: -1, el: null, minutes: 0, lastSave: 0, loading: false};
+function driveMinutes(){
+  const v = localStorage.getItem('trunk.drive.min');
+  return v == null ? 0 : (+v || 0);
+}
+function driveChipsInit(){
+  const m = driveMinutes();
+  document.querySelectorAll('#driveChips .fchip').forEach(b => {
+    b.classList.toggle('on', +b.dataset.min === m);
+    b.onclick = () => {
+      try { localStorage.setItem('trunk.drive.min', b.dataset.min); } catch (e) {}
+      document.querySelectorAll('#driveChips .fchip').forEach(x => x.classList.toggle('on', x === b));
+    };
+  });
+}
+driveChipsInit();
+
+function driveFmt(ms){
+  const s = Math.max(0, Math.round(ms / 1000));
+  const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), r = s % 60;
+  return h ? h + ':' + String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0')
+           : m + ':' + String(r).padStart(2, '0');
+}
+async function driveFetch(more){
+  const seenItems = DRIVE.q.filter(x => x.type === 'item').map(x => x.item_id);
+  const seenCards = DRIVE.q.filter(x => x.type === 'card').map(x => x.card_id);
+  const u = '/api/drive?profile=' + encodeURIComponent(TRUNK_PROFILE())
+          + '&minutes=' + (more ? 0 : DRIVE.minutes)
+          + (seenItems.length ? '&skip_items=' + seenItems.join(',') : '')
+          + (seenCards.length ? '&skip_cards=' + seenCards.join(',') : '');
+  const r = await fetch(u);
+  if (!r.ok) throw new Error('http ' + r.status);
+  return r.json();
+}
+async function driveStart(){
+  if (DRIVE.loading) return;
+  DRIVE.loading = true;
+  // whatever else is playing stops: one thing in your ears at a time
+  document.querySelectorAll('audio,video').forEach(m => { if (m !== DRIVE.el) m.pause(); });
+  if (typeof stopAudio === 'function') { try { stopAudio(); } catch (e) {} }
+  DRIVE.minutes = driveMinutes();
+  DRIVE.q = []; DRIVE.i = -1;
+  if (!DRIVE.el){
+    DRIVE.el = new Audio();
+    DRIVE.el.preload = 'auto';
+    DRIVE.el.addEventListener('ended', () => driveEnded());
+    DRIVE.el.addEventListener('timeupdate', driveTick);
+    DRIVE.el.addEventListener('play', () => driveIcons(true));
+    DRIVE.el.addEventListener('pause', () => { driveIcons(false); driveSaveNow(); });
+    DRIVE.el.addEventListener('error', () => { toast("That one wouldn't play — skipping"); driveAdvance(); });
+    driveMediaSession();
+  }
+  document.getElementById('driveSheet').classList.remove('hide');
+  document.getElementById('dWhat').textContent = 'Building your drive…';
+  document.getElementById('dTitle').textContent = '';
+  document.getElementById('dSub').textContent = '';
+  try {
+    const d = await driveFetch(false);
+    DRIVE.q = d.queue || [];
+    if (!DRIVE.q.length){
+      document.getElementById('dWhat').textContent = 'Nothing to play';
+      document.getElementById('dSub').textContent = d.playable
+        ? 'Everything playable is finished.' : 'No audio or video files in the library yet.';
+      return;
+    }
+    driveGo(0);
+  } catch (e) {
+    document.getElementById('dWhat').textContent = "Couldn't reach Trunk";
+    document.getElementById('dSub').textContent = 'Check the connection, then try again.';
+  } finally { DRIVE.loading = false; }
+}
+function driveClose(){
+  if (DRIVE.el && !DRIVE.el.paused) DRIVE.el.pause();
+  document.getElementById('driveSheet').classList.add('hide');
+}
+function driveToggle(){
+  if (!DRIVE.el) return;
+  if (DRIVE.el.paused) DRIVE.el.play().catch(() => toast('Tap play again'));
+  else DRIVE.el.pause();
+}
+function driveIcons(on){
+  const b = document.getElementById('dPlay');
+  if (b) b.textContent = on ? '⏸' : '▶';
+  if ('mediaSession' in navigator) navigator.mediaSession.playbackState = on ? 'playing' : 'paused';
+}
+async function driveGo(i){
+  DRIVE.i = i;
+  const s = DRIVE.q[i];
+  if (!s) return driveOut();
+  const el = DRIVE.el;
+  if (s.type === 'item'){
+    el.src = await mediaSrc({id: s.item_id, webcopy: s.webcopy, kind: s.kind, path: s.path});
+    const at = (s.start_ms || 0) / 1000;
+    const seek = () => { try { if (at > 1) el.currentTime = at; } catch (e) {} };
+    el.addEventListener('loadedmetadata', seek, {once: true});
+  } else {
+    el.src = s.src;
+    // make the next idea's clip ahead of time so the gap never waits on Piper
+  }
+  el.play().catch(() => driveIcons(false));
+  driveShow();
+  drivePrefetch();
+  driveTopUp();
+}
+function drivePrefetch(){
+  const n = DRIVE.q.slice(DRIVE.i + 1).find(x => x.type === 'card');
+  if (n && !n.pre){ n.pre = true; fetch(n.src).catch(() => { n.pre = false; }); }
+}
+async function driveTopUp(){
+  // "Keep going": when two items are left, ask for the next stretch
+  if (DRIVE.minutes || DRIVE.topping) return;
+  const left = DRIVE.q.slice(DRIVE.i + 1).filter(x => x.type === 'item').length;
+  if (left > 2) return;
+  DRIVE.topping = true;
+  try {
+    const d = await driveFetch(true);
+    const add = (d.queue || []);
+    if (add.length) { DRIVE.q.push(...add); driveList(); }
+  } catch (e) {} finally { DRIVE.topping = false; }
+}
+function driveHeard(s, skipped){
+  if (!s || s.type !== 'card' || s.logged) return;
+  s.logged = true;
+  const body = {profile: TRUNK_PROFILE(), card_id: s.card_id, item_id: s.item_id, role: s.role, skipped: !!skipped};
+  fetch('/api/drive/heard', {method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(body)}).catch(() => {});
+  try {                                     // kept for "Keep which?" after the drive
+    const k = 'trunk.drive.heard.' + TRUNK_PROFILE();
+    const h = JSON.parse(localStorage.getItem(k) || '[]');
+    h.push({card_id: s.card_id, claim: s.claim, skipped: !!skipped, at: Date.now()});
+    localStorage.setItem(k, JSON.stringify(h.slice(-60)));
+  } catch (e) {}
+}
+function driveEnded(){
+  const s = DRIVE.q[DRIVE.i];
+  if (s && s.type === 'item') savePos(s.item_id, {position_ms: s.total_ms});    // finished
+  if (s && s.type === 'card') driveHeard(s, false);
+  driveAdvance();
+}
+function driveAdvance(){ driveGo(DRIVE.i + 1); }
+function driveNext(){
+  const s = DRIVE.q[DRIVE.i];
+  if (s && s.type === 'card') driveHeard(s, true);
+  else driveSaveNow();
+  driveAdvance();
+}
+function drivePrev(){
+  const s = DRIVE.q[DRIVE.i], el = DRIVE.el;
+  if (!s || !el) return;
+  if (s.type === 'card' || el.currentTime < 3){
+    if (s.type === 'item' && el.currentTime < 3 && DRIVE.i > 0) return driveGo(DRIVE.i - 1);
+    el.currentTime = 0;
+  } else {
+    el.currentTime = Math.max(0, el.currentTime - 15);
+  }
+  el.play().catch(() => {});
+}
+function driveSaveNow(){
+  const s = DRIVE.q[DRIVE.i];
+  if (!s || s.type !== 'item' || !DRIVE.el) return;
+  const ms = Math.floor(DRIVE.el.currentTime * 1000);
+  if (ms > 0) savePos(s.item_id, {position_ms: ms});
+}
+function driveTick(){
+  const s = DRIVE.q[DRIVE.i], el = DRIVE.el;
+  if (!s || !el) return;
+  const cur = el.currentTime * 1000;
+  const len = s.type === 'item' ? s.total_ms : ((el.duration || 0) * 1000 || s.est_ms);
+  document.getElementById('dBar').style.width = (len ? Math.min(100, cur / len * 100) : 0) + '%';
+  document.getElementById('dAt').textContent = driveFmt(cur);
+  document.getElementById('dLen').textContent = s.type === 'item' ? driveFmt(len - cur) + ' left' : '';
+  if (s.type === 'item' && Date.now() - DRIVE.lastSave > 5000){ DRIVE.lastSave = Date.now(); driveSaveNow(); }
+  if ('mediaSession' in navigator && navigator.mediaSession.setPositionState && el.duration && isFinite(el.duration)){
+    try { navigator.mediaSession.setPositionState({duration: el.duration, position: el.currentTime, playbackRate: 1}); } catch (e) {}
+  }
+  driveLeft();
+}
+function driveLeft(){
+  const el = DRIVE.el;
+  let ms = 0;
+  DRIVE.q.forEach((x, n) => {
+    if (n < DRIVE.i) return;
+    const len = x.type === 'item' ? x.dur_ms : x.est_ms;
+    ms += n === DRIVE.i && el ? Math.max(0, (x.type === 'item' ? x.total_ms : len) - el.currentTime * 1000) : len;
+  });
+  const t = Math.round(ms / 60000);
+  document.getElementById('dLeft').textContent = DRIVE.minutes
+    ? '≈ ' + t + ' min left in this drive' : 'Keeps going · next ' + t + ' min lined up';
+}
+function driveShow(){
+  const s = DRIVE.q[DRIVE.i];
+  const w = document.getElementById('dWhat');
+  w.classList.toggle('card', s.type === 'card');
+  if (s.type === 'item'){
+    w.textContent = s.why === 'where you stopped' ? 'Where you stopped'
+                  : s.why === 'something new' ? 'Something new' : 'Next in the series';
+    document.getElementById('dTitle').textContent = s.title;
+    document.getElementById('dSub').textContent = s.series;
+  } else {
+    w.textContent = s.role === 'recap' ? 'One idea from that' : s.role === 'review' ? 'Remember this one' : 'An idea';
+    document.getElementById('dTitle').textContent = s.claim;
+    document.getElementById('dSub').textContent = s.from ? 'from ' + s.from : '';
+  }
+  if ('mediaSession' in navigator){
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: s.type === 'item' ? s.title : s.claim,
+      artist: s.type === 'item' ? s.series : (s.from || 'Trunk idea'),
+      album: 'Trunk · Drive',
+      artwork: [{src: '/icon-512.png', sizes: '512x512', type: 'image/png'},
+                {src: '/icon-192.png', sizes: '192x192', type: 'image/png'}]});
+  }
+  driveList();
+}
+function driveList(){
+  const ul = document.getElementById('dQueue');
+  if (!ul) return;
+  ul.innerHTML = DRIVE.q.map((x, n) => {
+    const cls = (n < DRIVE.i ? 'done ' : '') + (n === DRIVE.i ? 'on ' : '') + (x.type === 'card' ? 'card' : '');
+    const k = x.type === 'card' ? '💬' : (n === DRIVE.i ? '▶' : '·');
+    const t = x.type === 'card' ? x.claim : x.title;
+    const d = x.type === 'item' ? driveFmt(x.dur_ms) : '';
+    return '<li class="' + cls + '"><span class="k">' + k + '</span><span class="t">' + esc(t)
+         + '</span><span class="d">' + d + '</span></li>';
+  }).join('');
+}
+function driveOut(){
+  document.getElementById('dWhat').textContent = 'Drive finished';
+  document.getElementById('dTitle').textContent = 'That was the lot';
+  document.getElementById('dSub').textContent = 'Tap ▶ Drive for more.';
+  driveIcons(false);
+}
+function driveMediaSession(){
+  if (!('mediaSession' in navigator)) return;
+  const ms = navigator.mediaSession;
+  const set = (a, f) => { try { ms.setActionHandler(a, f); } catch (e) {} };
+  set('play', () => DRIVE.el && DRIVE.el.play());
+  set('pause', () => DRIVE.el && DRIVE.el.pause());
+  set('nexttrack', () => driveNext());
+  set('previoustrack', () => drivePrev());
+  set('seekbackward', () => { if (DRIVE.el) DRIVE.el.currentTime = Math.max(0, DRIVE.el.currentTime - 15); });
+  set('seekforward', () => { if (DRIVE.el) DRIVE.el.currentTime += 30; });
+  set('seekto', d => { if (DRIVE.el && d.seekTime != null) DRIVE.el.currentTime = d.seekTime; });
+}
+</script>
+</body>
+</html>

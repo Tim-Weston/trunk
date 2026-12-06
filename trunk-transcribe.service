@@ -1,0 +1,18 @@
+[Unit]
+Description=Trunk — overnight Whisper transcription, then cards from each new transcript
+After=network.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/trunk
+Environment=TRUNK_DB=/opt/trunk/data/trunk.db
+Environment=TRUNK_WHISPER_THREADS=8
+ExecStart=/usr/bin/python3 /opt/trunk/tools/transcribe.py --queue --until 06:30 --distill
+# Low priority: it gives way to anything interactive on this machine.
+Nice=15
+IOSchedulingClass=idle
+# Same rule as the app: the library is read-only, only Trunk's own folder is written.
+ReadOnlyPaths=/srv/media
+ReadWritePaths=/opt/trunk
+NoNewPrivileges=yes
+PrivateTmp=yes

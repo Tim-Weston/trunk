@@ -1,0 +1,20 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: shelves
+        run: python3 tools/test_shelves.py
+      - name: feed
+        run: python3 tools/test_feed.py
+      - name: syntax
+        run: python3 -m compileall -q app.py db.py shelves.py sources.py feed.py drive.py tools

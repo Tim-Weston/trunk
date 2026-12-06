@@ -1,0 +1,9 @@
+[Unit]
+Description=Trunk — start transcription at 23:00 each night (stops itself by 06:30)
+
+[Timer]
+OnCalendar=*-*-* 23:00:00
+Persistent=false
+
+[Install]
+WantedBy=timers.target

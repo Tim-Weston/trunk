@@ -1,0 +1,21 @@
+[Unit]
+Description=Trunk — local idea cards and Thai study
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/trunk
+Environment=TRUNK_DB=/opt/trunk/data/trunk.db
+ExecStart=/usr/bin/python3 /opt/trunk/app.py --port 8790
+Restart=on-failure
+RestartSec=3
+
+# Scan-never-move is enforced by the kernel, not by good intentions: the whole
+# share is read-only except Trunk's own folder, which holds both code and DB.
+ReadOnlyPaths=/srv/media
+ReadWritePaths=/opt/trunk
+NoNewPrivileges=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=default.target

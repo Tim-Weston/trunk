@@ -1,0 +1,25 @@
+{
+  "_comment": "Creators Trunk mines. Adding one is a copy of a block. kind: youtube_channel | youtube_playlist | feed | site | pdf. share=0 keeps external content away from a kid profile.",
+  "sources": [
+    {
+      "slug": "blender-youtube",
+      "name": "Blender Foundation — YouTube",
+      "kind": "youtube_channel",
+      "url": "https://www.youtube.com/@BlenderFoundation/videos",
+      "lang": "en",
+      "share": 0,
+      "max_backlog": 10,
+      "notes": "Open-movie channel. Films are CC BY; captions are auto-generated."
+    },
+    {
+      "slug": "example-feed",
+      "name": "Example blog — RSS",
+      "kind": "feed",
+      "url": "https://example.com/feed.xml",
+      "lang": "en",
+      "share": 0,
+      "max_backlog": 20,
+      "notes": "Replace with a feed you actually read; articles need a 400-word body to register."
+    }
+  ]
+}
